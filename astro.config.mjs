@@ -1,12 +1,12 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 
-// The site's public address, used for the canonical link and the link-preview image.
-// On Vercel this follows the project's production domain automatically:
-// twinflow-website.vercel.app today, and twinflowsolutions.com as soon as that domain is added.
-const vercelDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-
-// https://astro.build/config
+// The site's one public address. Canonical links, the link-preview image, structured data,
+// the sitemap and robots.txt all use it, so every other address (the bare domain, the vercel.app ones,
+// preview deployments) is reported to Google as a copy of this one.
+// In Vercel, www.twinflowsolutions.com is the primary domain and twinflowsolutions.com redirects to it.
 export default defineConfig({
-  site: vercelDomain ? `https://${vercelDomain}` : 'https://twinflowsolutions.com',
+  site: 'https://www.twinflowsolutions.com',
+  integrations: [sitemap()],
 });

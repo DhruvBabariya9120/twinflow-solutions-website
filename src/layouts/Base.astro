@@ -3,26 +3,77 @@ import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/inter';
 import '@fontsource/instrument-serif/400-italic.css';
 import '../styles/global.css';
-import { site } from '../data/site';
+// The headline font, fetched early so the hero heading (the page's largest text) paints sooner.
+import displayFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
+import { services, site } from '../data/site';
 
 interface Props {
   title?: string;
   description?: string;
+  /** Keep this page out of Google (used by the 404 page). */
+  noindex?: boolean;
 }
 
-const { title = site.title, description = site.description } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+const { title = site.title, description = site.description, noindex = false } = Astro.props;
+const base = Astro.site ?? new URL(site.url);
+const home = new URL('/', base).href;
+const canonical = new URL(Astro.url.pathname, base).href;
 // Preview image shown when the link is shared on WhatsApp, LinkedIn, X, Slack…
-const ogImage = new URL('/og.png', Astro.site ?? site.url).href;
+const ogImage = new URL('/og.png', base).href;
+const [city, country] = site.location.split(',').map((s) => s.trim());
 
+// Structured data: tells Google who the studio is, what it offers and which site is its own.
+const orgId = `${home}#organization`;
+const websiteId = `${home}#website`;
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: site.legalName,
-  url: new URL('/', Astro.site ?? site.url).href,
-  email: site.email,
-  description: site.description,
-  sameAs: site.socials.filter((s) => s.url).map((s) => s.url),
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': orgId,
+      name: site.legalName,
+      alternateName: site.name,
+      url: home,
+      logo: { '@type': 'ImageObject', url: new URL('/logo.png', base).href, width: 512, height: 512 },
+      image: ogImage,
+      description: site.description,
+      email: site.email,
+      telephone: site.phone || undefined,
+      address: city ? { '@type': 'PostalAddress', addressLocality: city, addressCountry: country } : undefined,
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'sales',
+        email: site.email,
+        telephone: site.phone || undefined,
+      },
+      knowsAbout: ['Web design', 'Website development', ...services.map((s) => s.title)],
+      makesOffer: services.map((s) => ({
+        '@type': 'Offer',
+        itemOffered: { '@type': 'Service', name: s.title, description: s.text },
+      })),
+      sameAs: site.socials.filter((s) => s.url).map((s) => s.url),
+    },
+    {
+      '@type': 'WebSite',
+      '@id': websiteId,
+      url: home,
+      name: site.legalName,
+      alternateName: site.name,
+      inLanguage: 'en',
+      publisher: { '@id': orgId },
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: title,
+      description,
+      inLanguage: 'en',
+      isPartOf: { '@id': websiteId },
+      about: { '@id': orgId },
+      primaryImageOfPage: { '@type': 'ImageObject', url: ogImage, width: 1200, height: 630 },
+    },
+  ],
 };
 ---
 
@@ -33,12 +84,20 @@ const jsonLd = {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    <meta
+      name="robots"
+      content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'}
+    />
+    {!noindex && <link rel="canonical" href={canonical} />}
+    {site.googleSiteVerification && <meta name="google-site-verification" content={site.googleSiteVerification} />}
+    <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#0a0a0b" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
 
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_IN" />
     <meta property="og:site_name" content={site.legalName} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -66,7 +125,7 @@ const jsonLd = {
       })();
     </script>
 
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

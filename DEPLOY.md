@@ -48,11 +48,14 @@ git remote add origin https://github.com/YOUR-ORG/twinflow-website.git
 git push -u origin main
 ```
 
-**Commit email:** Vercel's free plan only deploys commits whose email belongs to the GitHub account that owns the project, and blocks the rest ("Deployment Blocked … could not be matched to a GitHub account"). This repo commits as `Twinflow Solutions` with that account's private noreply address (GitHub → Settings → Emails), set in this folder only, so no personal email appears in the history:
+**Commit email:** Vercel's free plan only deploys commits whose email belongs to the GitHub account that owns the Vercel project, and blocks the rest ("Deployment Blocked … could not be matched to a GitHub account"). So:
 
-```powershell
-git config user.email "ID+USERNAME@users.noreply.github.com"
-```
+- The owner commits with an email on their GitHub account. The private noreply address (GitHub → Settings → Emails) keeps a personal email out of the history:
+
+  ```powershell
+  git config user.email "ID+USERNAME@users.noreply.github.com"
+  ```
+- Changes from anyone else come in as a pull request, and the owner merges it on GitHub with **Create a merge commit**. That merge commit is the owner's, so Vercel deploys it. (Squash or rebase would keep the other person as author, and Vercel would block it.)
 
 ## 3. Import the project into Vercel
 
@@ -69,7 +72,7 @@ git config user.email "ID+USERNAME@users.noreply.github.com"
 ## 4. Connect twinflowsolutions.com
 
 1. Buy `twinflowsolutions.com` (and optionally `twinflow.in`) from any registrar (GoDaddy, Hostinger, Namecheap, Cloudflare…), or inside Vercel under **Domains → Buy**.
-2. In the Vercel project: **Settings → Domains → Add**, type `twinflowsolutions.com`. Also add `www.twinflowsolutions.com` and set it to **redirect** to `twinflowsolutions.com`.
+2. In the Vercel project: **Settings → Domains → Add**, type `twinflowsolutions.com`, and keep Vercel's recommended option: **www.twinflowsolutions.com is the main address, and twinflowsolutions.com redirects to it**. This is how the domain is set up now, and the site tells Google the same (`site` in `astro.config.mjs`), so if you ever swap them, change it there too.
 3. Vercel then shows the DNS records to create. At your registrar's DNS page, add exactly those values:
 
    | Type | Name | Value |
@@ -81,7 +84,7 @@ git config user.email "ID+USERNAME@users.noreply.github.com"
 4. Wait until Vercel shows **Valid Configuration** (usually minutes, sometimes a few hours). HTTPS is set up automatically.
 5. For `twinflow.in`: add it to the same project, set it to redirect to `twinflowsolutions.com`, and add its DNS records the same way.
 
-The site's address for search engines and link previews follows Vercel's production domain on its own (`astro.config.mjs`): it uses the vercel.app address until you add the domain, and the domain from the next deploy after. After adding the domain, click **Redeploy** once (or push any change) so the pages pick it up.
+The site's address for search engines and link previews is fixed to `https://www.twinflowsolutions.com` in `astro.config.mjs`. `vercel.json` also sends anyone (and Google) who opens the project's own address, `twinflow-solutions-website.vercel.app`, to the same page on the domain, so Google never sees two copies of the site. Preview links for branches keep working as before.
 
 ## 5. Studio email (hello@twinflowsolutions.com)
 
@@ -122,5 +125,18 @@ Work pushed to another branch gets its own preview link, so you can check it bef
 ## 8. After launch
 
 - **Link preview:** send the site link to yourself on WhatsApp. It should show the Twinflow preview image (`public/og.png`).
-- **Google:** add the domain in [Google Search Console](https://search.google.com/search-console), verify it with the DNS `TXT` record it gives you, and request indexing for the home page.
 - **Speed check:** run [PageSpeed Insights](https://pagespeed.web.dev) on the live URL (it tests mobile first).
+
+## 9. Get found on Google
+
+The code side is done: page title and description, canonical address, `sitemap-index.xml`, `robots.txt`, structured data (who the studio is, its services, logo and city), image descriptions and a 404 page that stays out of Google. What's left is telling Google the site exists:
+
+1. **Google Search Console.** Open [search.google.com/search-console](https://search.google.com/search-console), sign in with the studio's Google account, choose **Domain**, and enter `twinflowsolutions.com`. Google gives you a `TXT` record: add it at the domain's DNS page (Hostinger), wait a few minutes, click **Verify**. This covers www and every page.
+   - No access to DNS? Choose **URL prefix** instead, pick the **HTML tag** method, and paste the code from `content="…"` into `googleSiteVerification` in `src/data/site.ts`, then push.
+2. **Submit the sitemap.** In Search Console → **Sitemaps**, enter `sitemap-index.xml` and click **Submit**.
+3. **Ask Google to crawl the home page.** Paste `https://www.twinflowsolutions.com/` in the top search bar → **Request indexing**. A new site usually shows up for its own name within a few days to two weeks.
+4. **Bing (its results also feed DuckDuckGo and Yahoo).** In [Bing Webmaster Tools](https://www.bing.com/webmasters), choose **Import from Google Search Console**. Takes a minute.
+5. **Google Business Profile (the biggest win for "website developer Ahmedabad").** Create one at [business.google.com](https://business.google.com) as a **service-area business**: you can hide the street address, so no personal details are shown. Use the studio name, phone, website and the `brand/` logo, and ask happy clients for reviews there.
+6. **Links from your clients.** A "Website by Twinflow" link in each client site's footer, and the studio's LinkedIn/Instagram pages (add them to `socials` in `site.ts`), help Google trust the new domain.
+
+Check **Search Console → Pages** after a week: the home page should show as **Indexed**.

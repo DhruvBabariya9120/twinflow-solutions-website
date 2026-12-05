@@ -12,7 +12,7 @@ import { heroStats } from '../data/site';
     aria-hidden="true"></canvas>
 
   <div class="hero__inner container">
-    <p class="eyebrow" data-reveal data-delay="0.1">Twinflow Solutions · UI design, web & app development</p>
+    <p class="eyebrow hero__eyebrow" data-reveal data-delay="0.1">Twinflow Solutions · UI design, web & app development</p>
 
     <h1 id="hero-title" class="hero__title h-display" data-split="hero">
       We design & build websites and apps that <span class="serif accent">flow.</span>
@@ -45,6 +45,15 @@ import { heroStats } from '../data/site';
 </section>
 
 <style>
+  /* The studio line above the headline shows on desktop only; on phones and tablets the headline leads. */
+  .hero__eyebrow {
+    display: none;
+  }
+  @media (min-width: 901px) {
+    .hero__eyebrow {
+      display: inline-flex;
+    }
+  }
   .hero {
     position: relative;
     min-height: 100svh;
