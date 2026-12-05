@@ -86,12 +86,12 @@ git push -u origin main
 
 The site's address for search engines and link previews is fixed to `https://www.twinflowsolutions.com` in `astro.config.mjs`. `vercel.json` also sends anyone (and Google) who opens the project's own address, `twinflow-solutions-website.vercel.app`, to the same page on the domain, so Google never sees two copies of the site. Preview links for branches keep working as before.
 
-## 5. Studio email (hello@twinflowsolutions.com)
+## 5. Studio email (contact@twinflowsolutions.com)
 
 Vercel hosts the website, not email. Pick one:
 
 - **Zoho Mail** (has a free plan for small teams) or **Google Workspace** for a real inbox, or
-- **Email forwarding** from your registrar (or ImprovMX) to forward `hello@` to an inbox you already use.
+- **Email forwarding** from your registrar (or ImprovMX) to forward `contact@` to an inbox you already use.
 
 The provider gives you `MX` and `TXT` records. Add them at the same DNS page as step 4; they don't conflict with the Vercel records.
 

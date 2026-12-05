@@ -40,7 +40,7 @@ export const site = {
   // TODO (optional): the code from Google Search Console's "HTML tag" method, e.g. 'AbC123…'.
   // Not needed if your friend verifies the domain with a DNS TXT record instead (recommended).
   googleSiteVerification: '',
-  email: 'hello@twinflowsolutions.com', // TODO: create this mailbox once the domain is bought
+  email: 'contact@twinflowsolutions.com', // TODO: make sure this mailbox exists (or forwards to an inbox you read)
   // TODO: the studio's WhatsApp Business number, digits only with country code, e.g. '919876543210'.
   // When set, WhatsApp buttons appear in the contact section and the footer.
   whatsapp: '',
