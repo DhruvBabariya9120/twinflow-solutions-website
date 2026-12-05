@@ -1,18 +1,22 @@
 ---
 import Logo from './Logo.astro';
 import { nav } from '../data/site';
+
+// On the home page the links scroll to its sections; on any other page they open the home page at that section.
+const onHome = Astro.url.pathname === '/';
+const link = (href: string) => (onHome ? href : `/${href}`);
 ---
 
 <header class="header" data-header>
   <div class="header__inner container">
-    <a href="#top" class="header__logo" aria-label="Twinflow, back to top">
+    <a href={onHome ? '#top' : '/'} class="header__logo" aria-label={onHome ? 'Twinflow, back to top' : 'Twinflow home'}>
       <Logo size={24} />
     </a>
 
     <nav class="header__nav" aria-label="Main">
       <ul role="list">
         {nav.map((item) => (
-          <li><a href={item.href} class="header__link">{item.label}</a></li>
+          <li><a href={link(item.href)} class="header__link">{item.label}</a></li>
         ))}
       </ul>
     </nav>
@@ -44,7 +48,7 @@ import { nav } from '../data/site';
     <nav aria-label="Mobile">
       <ul role="list">
         {nav.map((item, i) => (
-          <li style={`--i:${i}`}><a href={item.href} data-menu-link>{item.label}</a></li>
+          <li style={`--i:${i}`}><a href={link(item.href)} data-menu-link>{item.label}</a></li>
         ))}
       </ul>
     </nav>

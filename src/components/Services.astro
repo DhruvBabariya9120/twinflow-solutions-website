@@ -1,5 +1,5 @@
 ---
-import { services, projects, stackSummary, type ServiceKey } from '../data/site';
+import { services, projects, stackSummary, servicePageFor, type ServiceKey } from '../data/site';
 
 const shipped = (key: ServiceKey) => projects.filter((p) => p.type === key).length;
 
@@ -32,6 +32,7 @@ const icons: Record<ServiceKey, string> = {
     <ul class="services__grid" role="list" data-stagger>
       {services.map((s) => {
         const count = shipped(s.key);
+        const page = servicePageFor(s.key);
         return (
           <li class="service" data-key={s.key}>
             <div class="service__top">
@@ -42,11 +43,19 @@ const icons: Record<ServiceKey, string> = {
               </span>
               {count > 0 && <span class="service__tag">{count} live</span>}
             </div>
-            <h3 class="h-card">{s.title}</h3>
+            <h3 class="h-card">
+              {page ? <a class="service__link" href={`/services/${page.slug}/`}>{s.title}</a> : s.title}
+            </h3>
             <p class="service__text">{s.text}</p>
             <ul class="service__points" role="list">
               {s.points.map((p) => <li>{p}</li>)}
             </ul>
+            {page && (
+              <span class="service__more" aria-hidden="true">
+                Learn more
+                <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </span>
+            )}
           </li>
         );
       })}
@@ -162,6 +171,38 @@ const icons: Record<ServiceKey, string> = {
   }
   .service__text {
     color: var(--muted);
+  }
+  /* The title links to the service's own page; the link covers the whole card so any tap opens it. */
+  .service__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .service__link:focus-visible {
+    outline: none;
+  }
+  .service:has(.service__link:focus-visible) {
+    outline: 2px solid var(--c);
+    outline-offset: -2px;
+  }
+  .service__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--c);
+  }
+  .service__more svg {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.4s var(--ease-out);
+  }
+  @media (hover: hover) {
+    .service:hover .service__more svg {
+      transform: translateX(4px);
+    }
   }
   .service__points {
     display: grid;

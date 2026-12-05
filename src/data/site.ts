@@ -350,3 +350,187 @@ export const manifesto =
   'Most projects pass through five people before anything gets built. At Twinflow, the two people on your first call are the two people who design, build and launch your product.';
 
 export const contactTypes = ['Website', 'SaaS / web app', 'Mobile app', 'UI/UX design', 'Not sure yet'];
+
+/* ---------------------------------------------------------------- Service pages */
+
+/** "Ahmedabad" from `site.location`, or '' when the location is hidden. Service page titles and copy use it. */
+export const city = site.location.split(',')[0].trim();
+const inCity = city ? ` in ${city}` : '';
+const websiteCount = projects.filter((p) => p.type !== 'saas').length;
+const costAnswer = (what: string) =>
+  `It depends on ${what}. After a first call you get a clear scope, timeline and quote, before any work starts.`;
+
+export interface ServicePage {
+  /** The page lives at /services/<slug>/ */
+  slug: string;
+  /** The service cards on the home page that link here */
+  keys: ServiceKey[];
+  /** Short name for links and breadcrumbs */
+  name: string;
+  /** The phrase people search for. The page's main heading and Google title are this plus the city. */
+  heading: string;
+  /** Google's grey text under the link: keep it under ~155 characters */
+  description: string;
+  intro: string;
+  /** What's included */
+  deliverables: { title: string; text: string }[];
+  /** The kinds of businesses and products it suits */
+  goodFor: string[];
+  /** Projects shown as proof, by slug. A featured project takes a full row, the others sit two per row. */
+  work: string[];
+  faqs: { q: string; a: string }[];
+  /** The option already ticked in the contact form at the bottom of the page */
+  contactType: string;
+}
+
+export const servicePages: ServicePage[] = [
+  {
+    slug: 'website-development',
+    keys: ['static', 'dynamic'],
+    name: 'Website development',
+    heading: 'Website design & development',
+    description: `Website design and development${inCity}. Fast, SEO-ready company websites and product catalogues, with an admin panel when you need one.`,
+    intro: `We design and build company websites for manufacturers, exporters, schools and service businesses. ${websiteCount} of our ${projects.length} live projects are websites, from fast static sites to dynamic ones your team updates from an admin panel.`,
+    deliverables: [
+      { title: 'Design first', text: 'Wireframes and full page designs in your brand, for phone and desktop, before any code is written.' },
+      { title: 'Static company websites', text: 'Company, product and landing pages that load fast, stay secure and need almost no upkeep.' },
+      { title: 'Dynamic websites', text: 'A database and admin panel behind the site, so your team can add products, news or results themselves.' },
+      { title: 'Catalogues & enquiries', text: 'Product catalogues, size charts and spec sheets, with enquiry and quote forms that land in your inbox.' },
+      { title: 'SEO-ready from day one', text: 'Page titles and descriptions, a sitemap, structured data and fast, mobile-first pages, so Google can find and understand every page.' },
+      { title: 'Launch & after', text: 'Domain, hosting and analytics set up for you, then updates and new pages whenever your business needs them.' },
+    ],
+    goodFor: ['Manufacturers & exporters', 'Schools & institutes', 'Service businesses', 'Product catalogues', 'Landing pages', 'Website redesigns'],
+    work: ['atri-tapovan', 'toolent-industries', 'bhagwati-primepack', 'shyam-printing'],
+    faqs: [
+      {
+        q: "What's the difference between a static and a dynamic website?",
+        a: 'A static website is a set of fast, ready-made pages, ideal when the content changes a few times a year. A dynamic website has a database and an admin panel behind it, so your team can add products, news or results without calling us. We recommend one after the first call.',
+      },
+      {
+        q: 'Will my website show up on Google?',
+        a: 'Every site we build is SEO-ready: clear page titles and descriptions, a sitemap, structured data, image descriptions and fast, mobile-first pages. Ranking also depends on your content, reviews and links from other sites, and we tell you what will help most for your business.',
+      },
+      {
+        q: 'Can you redesign our existing website?',
+        a: "Yes. We keep what works on your current site, then redesign and rebuild it on a fast, modern stack, keeping your page addresses where we can so you don't lose your place on Google.",
+      },
+      { q: 'How much does a website cost, and how long does it take?', a: costAnswer('the number of pages and what the site has to do') },
+      {
+        q: `Do you only work with businesses${inCity || ' near you'}?`,
+        a: 'No. Calls, design reviews and the live preview link all work online, so we can work with you wherever you are.',
+      },
+    ],
+    contactType: 'Website',
+  },
+  {
+    slug: 'ui-ux-design',
+    keys: ['design', 'motion'],
+    name: 'UI/UX design',
+    heading: 'UI/UX design services',
+    description: `UI/UX design studio${inCity}. User flows, wireframes, clickable prototypes and polished screens for websites, SaaS products and mobile apps.`,
+    intro:
+      'We design the product before we build it. You review real screens for phone and desktop, not mood boards, and because the same two people design and develop it, what you approve is exactly what gets built.',
+    deliverables: [
+      { title: 'User flows', text: 'How each kind of user moves through the product, from the first visit to the task they came to do.' },
+      { title: 'Wireframes', text: 'The layout of every key screen, agreed before colour and polish, so changes are quick.' },
+      { title: 'UI design in your brand', text: 'Full screens in your colours, type and tone, for phone, tablet and desktop.' },
+      { title: 'Clickable prototypes', text: 'Tap through the design like the real thing, and show it to your team before a line of code is written.' },
+      { title: 'Built by the designers', text: "No hand-off to a separate team: we build what we designed, so details don't get lost." },
+      { title: 'Motion & interaction', text: 'Scroll animation and micro-interactions that guide attention instead of stealing it.' },
+    ],
+    goodFor: ['New websites', 'SaaS dashboards & portals', 'Mobile app screens', 'Admin panels', 'Landing pages', 'Redesigns'],
+    work: ['atri-tapovan-portal', 'bhagwati-primepack', 'talosys-communications'],
+    faqs: [
+      {
+        q: 'Can you design only, without development?',
+        a: 'Yes. You can hire us just for UI/UX design and get the screens and a clickable prototype to build with your own team. If we build it too, nothing gets lost between design and code.',
+      },
+      {
+        q: 'How do we review the designs?',
+        a: 'You review real screens and a clickable prototype on your own phone and computer, and we revise them with you before anything is built.',
+      },
+      {
+        q: 'What do you need from us to start?',
+        a: "A first call about your business, your customers and what the product has to achieve. Your logo, brand colours and examples you like help, but they aren't required.",
+      },
+      { q: 'How much does UI/UX design cost?', a: costAnswer('how many screens and flows the product needs') },
+    ],
+    contactType: 'UI/UX design',
+  },
+  {
+    slug: 'saas-development',
+    keys: ['saas'],
+    name: 'SaaS & web apps',
+    heading: 'SaaS & web app development',
+    description: `SaaS and web app development${inCity}. Portals, dashboards and admin panels with secure sign-in, roles and real data, designed and built in-house.`,
+    intro:
+      'We design and build software that runs part of your business: admin panels, customer and student portals, dashboards and full SaaS products, with secure sign-in, roles and real data behind them.',
+    deliverables: [
+      { title: 'Admin panels & dashboards', text: "Manage records, publish updates and see what's happening, without juggling spreadsheets." },
+      { title: 'Customer & student portals', text: 'Each user signs in to see their own fees, orders, results or documents.' },
+      { title: 'Sign-in, roles & permissions', text: 'Invite-only or open sign-up, with each role seeing only what it should.' },
+      { title: 'Payments', text: 'Online payments and invoices, when your product needs them.' },
+      { title: 'APIs & integrations', text: 'APIs that connect your product to your website, a mobile app or the tools you already use.' },
+      { title: 'Fast, modern stack', text: 'React, Vite and Tailwind CSS on fast global hosting, so the product is quick to use and easy to extend.' },
+    ],
+    goodFor: ['School & institute software', 'Client portals', 'Internal tools', 'Dashboards & reports', 'Order & booking systems', 'MVPs for new SaaS ideas'],
+    work: ['atri-tapovan-portal'],
+    faqs: [
+      {
+        q: "What's the difference between a website and a web app?",
+        a: 'A website mostly shows information. A web app lets people sign in and do things: manage records, see their own data, place orders or pay. Many products need both, and we build both.',
+      },
+      {
+        q: 'Can you build an MVP for a new SaaS idea?',
+        a: 'Yes. We start with the few features your first users need, design and build them properly, and grow the product from there.',
+      },
+      {
+        q: 'Is our data secure?',
+        a: 'Every app gets secure sign-in, and roles so each user sees only what they should. We talk through any extra requirements your business has, such as where the data is stored, before we build.',
+      },
+      { q: 'How much does a web app cost?', a: costAnswer('the features, the kinds of users and the data the app has to handle') },
+    ],
+    contactType: 'SaaS / web app',
+  },
+  {
+    slug: 'mobile-app-development',
+    keys: ['mobile'],
+    name: 'Mobile apps',
+    heading: 'Mobile app development',
+    description: `Mobile app development${inCity}. iOS and Android apps with UI/UX design and backend integration, built to work with your website or platform.`,
+    intro:
+      'We design and build iOS and Android apps that work with your website or platform: the same accounts, the same data and the same brand, designed by the people who build them.',
+    deliverables: [
+      { title: 'App UI/UX design', text: 'User flows, screens and a clickable prototype you can try on your own phone.' },
+      { title: 'iOS & Android', text: 'Apps for iPhone and Android phones, designed around how people use each.' },
+      { title: 'API & backend integration', text: 'Connected to your website, SaaS product or a new backend, so your data stays in one place.' },
+      { title: 'Accounts & features', text: 'Sign-in, roles and the features your users need, such as orders, bookings or notifications.' },
+      { title: 'Smooth and fast', text: 'Quick screens and gentle animation on everyday phones, not just the latest ones.' },
+      { title: 'Launch & after', text: 'We help you publish to the App Store and Google Play, then stay on for updates and new features.' },
+    ],
+    goodFor: ['Companion apps for your website', 'Customer & student apps', 'Sales & field team apps', 'Ordering & booking apps', 'Apps for SaaS products', 'App redesigns'],
+    work: [],
+    faqs: [
+      {
+        q: 'Should we start with iOS or Android?',
+        a: "Usually both, but it depends on your customers. Most phones in India run Android, so for many businesses it's the place to start. We recommend one after the first call.",
+      },
+      {
+        q: 'Can the app use our existing website or software?',
+        a: 'Yes. The app can connect to your website, SaaS product or existing system through an API, so your customers use the same account everywhere.',
+      },
+      {
+        q: 'Who publishes the app to the stores?',
+        a: "We set up the App Store and Google Play listings with you and handle the release. The developer accounts are in your company's name, so the app stays yours.",
+      },
+      { q: 'How much does a mobile app cost?', a: costAnswer('the screens, the features and whether a backend already exists') },
+    ],
+    contactType: 'Mobile app',
+  },
+];
+
+/** The service page a home-page service card links to, if any */
+export const servicePageFor = (key: ServiceKey) => servicePages.find((p) => p.keys.includes(key));
+
+/** "Website design & development in Ahmedabad" */
+export const serviceHeading = (page: ServicePage) => `${page.heading}${inCity}`;

@@ -42,6 +42,7 @@ Mobile first: every component's base styles are for phones, and `min-width` medi
 | Link preview image and home-screen icon | `public/og.png`, `public/apple-touch-icon.png` |
 | Search: title, description, structured data | `src/data/site.ts`, `src/layouts/Base.astro` |
 | Search: sitemap, robots.txt, 404 page | `astro.config.mjs`, `src/pages/robots.txt.ts`, `src/pages/404.astro` |
+| Service pages (`/services/website-development/` and the others): words, then layout | `servicePages` in `src/data/site.ts`, `src/pages/services/[slug].astro` |
 | Logo files (PNG, SVG) for social profiles and documents | `brand/` |
 
 ### Motion and accessibility

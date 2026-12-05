@@ -2,6 +2,11 @@
 import Icon from './Icon.astro';
 import { site, contactTypes, whatsappLink, phoneLink } from '../data/site';
 
+interface Props {
+  /** The "What do you need?" option ticked to start with (a service page ticks its own service) */
+  type?: string;
+}
+const { type = contactTypes[0] } = Astro.props;
 const wa = whatsappLink();
 const bookHref =
   site.bookingUrl || `mailto:${site.email}?subject=${encodeURIComponent('Book a call with Twinflow')}`;
@@ -50,9 +55,9 @@ const bookHref =
       <fieldset class="form__types">
         <legend>What do you need?</legend>
         <div class="form__chips">
-          {contactTypes.map((t, i) => (
+          {contactTypes.map((t) => (
             <label class="choice">
-              <input type="radio" name="type" value={t} checked={i === 0} />
+              <input type="radio" name="type" value={t} checked={t === type} />
               <span>{t}</span>
             </label>
           ))}

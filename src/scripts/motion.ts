@@ -215,11 +215,14 @@ function build(): () => void {
       onUpdate: (s) => flow.setProgress(s.progress),
     });
   }
-  gsap.to('.hero__inner', {
-    y: -80,
-    ease: 'none',
-    scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
-  });
+  // (home page only: service pages have their own, shorter hero)
+  if (document.querySelector('.hero__inner')) {
+    gsap.to('.hero__inner', {
+      y: -80,
+      ease: 'none',
+      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
+    });
+  }
 
   return () => cleanups.forEach((fn) => fn());
 }

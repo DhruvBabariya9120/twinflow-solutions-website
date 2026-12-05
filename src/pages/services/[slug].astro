@@ -1,0 +1,469 @@
+---
+/**
+ * One page per main service (/services/website-development/ and so on), so each can rank on Google
+ * for its own search phrase, such as "website development Ahmedabad". The words live in `servicePages`
+ * in src/data/site.ts.
+ */
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Process from '../../components/Process.astro';
+import Contact from '../../components/Contact.astro';
+import Footer from '../../components/Footer.astro';
+import { city, projects, serviceHeading, servicePages, services, site, type Project, type ServicePage } from '../../data/site';
+
+export function getStaticPaths() {
+  return servicePages.map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}
+
+interface Props {
+  page: ServicePage;
+}
+const { page } = Astro.props;
+
+const heading = serviceHeading(page);
+// Google's blue link: the service and city, then the studio's full name if it still fits in ~60 characters.
+const title = `${heading} | ${site.legalName}`.length <= 60 ? `${heading} | ${site.legalName}` : `${heading} | ${site.name}`;
+const path = `/services/${page.slug}/`;
+const work = page.work.map((slug) => projects.find((p) => p.slug === slug)).filter((p): p is Project => !!p);
+const others = servicePages
+  .filter((p) => p !== page)
+  .map((p) => ({ ...p, text: services.find((s) => s.key === p.keys[0])?.text ?? p.description }));
+const arrow = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
+---
+
+<Base
+  title={title}
+  description={page.description}
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: page.name, path },
+  ]}
+  service={{ name: heading, description: page.description }}
+>
+  <Header />
+  <main id="main">
+    <section class="svc-hero" id="top" aria-labelledby="svc-title">
+      <canvas
+        class="svc-hero__flow"
+        data-flow="hero"
+        data-merge="0.72"
+        data-merge-end="0.4"
+        data-center="0.55"
+        data-intensity="0.8"
+        aria-hidden="true"></canvas>
+
+      <div class="svc-hero__inner container">
+        <nav class="crumbs" aria-label="Breadcrumb" data-reveal>
+          <ol role="list">
+            <li><a href="/">Home</a></li>
+            <li><a href="/#services">Services</a></li>
+            <li aria-current="page">{page.name}</li>
+          </ol>
+        </nav>
+
+        <h1 id="svc-title" class="svc-hero__title h-display" data-split="hero">
+          {page.heading}{city && <> <span class="serif accent">in {city}</span></>}
+        </h1>
+
+        <div class="svc-hero__row">
+          <p class="lead" data-reveal data-delay="0.4">{page.intro}</p>
+          <div class="svc-hero__ctas" data-reveal data-delay="0.5">
+            <a href="#contact" class="btn btn--primary">Start a project <Fragment set:html={arrow} /></a>
+            <a href="/#work" class="btn btn--ghost">See our work</a>
+          </div>
+        </div>
+
+        <div class="svc-hero__fit" data-reveal data-delay="0.6">
+          <p class="svc-hero__label">Good for</p>
+          <ul class="svc-hero__chips" role="list">
+            {page.goodFor.map((g) => <li class="chip">{g}</li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="included-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow" data-reveal>What's included</p>
+          <h2 id="included-title" class="h-section" data-split>
+            Everything it takes to <span class="serif accent">launch.</span>
+          </h2>
+        </div>
+        <ol class="deliv" role="list" data-stagger>
+          {page.deliverables.map((d, i) => (
+            <li class="deliv__item">
+              <span class="deliv__num">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="h-card">{d.title}</h3>
+              <p>{d.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    {work.length > 0 && (
+      <section class="section" aria-labelledby="proof-title">
+        <div class="container">
+          <div class="section-head section-head--split">
+            <div>
+              <p class="eyebrow" data-reveal>Our work</p>
+              <h2 id="proof-title" class="h-section" data-split>
+                Live, and in <span class="serif accent">use.</span>
+              </h2>
+            </div>
+            <p class="lead" data-reveal>
+              Each of these is live, so open it and try it.{' '}
+              <a class="text-link" href="/#work">See all {projects.length} projects</a>
+            </p>
+          </div>
+          <div class="svc-work">
+            {work.map((p) => <ProjectCard project={p} />)}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <Process />
+
+    <section class="section" aria-labelledby="faq-title">
+      <div class="container faq">
+        <div>
+          <p class="eyebrow" data-reveal>Questions</p>
+          <h2 id="faq-title" class="h-section faq__title" data-split>
+            Good to <span class="serif accent">know.</span>
+          </h2>
+        </div>
+        <div class="faq__list" data-reveal>
+          {page.faqs.map((f) => (
+            <details class="faq__item">
+              <summary>
+                <h3>{f.q}</h3>
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="more-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow" data-reveal>Other services</p>
+          <h2 id="more-title" class="h-section" data-split>
+            One studio, start to <span class="serif accent">finish.</span>
+          </h2>
+        </div>
+        <ul class="more" role="list" data-stagger>
+          {others.map((o) => (
+            <li>
+              <a class="more__card" href={`/services/${o.slug}/`}>
+                <span class="h-card">{o.name}</span>
+                <span class="more__text">{o.text}</span>
+                <span class="more__go">Learn more <Fragment set:html={arrow} /></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <Contact type={page.contactType} />
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  /* ---- Hero ---- */
+  .svc-hero {
+    position: relative;
+    padding-top: calc(var(--header-h) + clamp(40px, 7vw, 112px));
+    padding-bottom: clamp(56px, 7vw, 104px);
+    overflow: hidden;
+  }
+  .svc-hero::before {
+    /* soft glow where the strands meet, as on the home page */
+    content: '';
+    position: absolute;
+    width: 70vw;
+    height: 70vw;
+    right: -20vw;
+    top: 0;
+    background: radial-gradient(closest-side, rgba(165, 148, 255, 0.12), rgba(200, 245, 90, 0.05) 55%, transparent);
+    pointer-events: none;
+  }
+  .svc-hero__flow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.7;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 35%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 35%, #000 88%, transparent 100%);
+  }
+  .svc-hero__inner {
+    position: relative;
+    display: grid;
+    gap: clamp(24px, 3.4vw, 40px);
+  }
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 8px;
+    color: var(--faint);
+  }
+  .crumbs a {
+    transition: color 0.25s;
+  }
+  .crumbs a:hover,
+  .crumbs [aria-current] {
+    color: var(--text);
+  }
+  .svc-hero__title {
+    max-width: 15ch;
+    font-size: clamp(42px, 6.6vw, 112px);
+  }
+  .svc-hero__title .serif {
+    letter-spacing: -0.02em;
+  }
+  .svc-hero__row {
+    display: grid;
+    gap: 28px;
+    align-items: end;
+  }
+  @media (min-width: 960px) {
+    .svc-hero__row {
+      grid-template-columns: 1fr auto;
+      gap: 64px;
+    }
+  }
+  .svc-hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .svc-hero__fit {
+    display: grid;
+    gap: 14px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 900px) {
+    .svc-hero__fit {
+      grid-template-columns: 140px 1fr;
+      align-items: center;
+    }
+  }
+  .svc-hero__label {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .svc-hero__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* ---- What's included ---- */
+  .deliv {
+    display: grid;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  @media (min-width: 700px) {
+    .deliv {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 1100px) {
+    .deliv {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .deliv__item {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: clamp(26px, 2.6vw, 36px);
+    min-height: 230px;
+    background: var(--bg);
+    transition: background-color 0.5s;
+  }
+  .deliv__item:hover {
+    background: var(--bg-elev);
+  }
+  .deliv__num {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--lime);
+    margin-bottom: auto;
+    padding-bottom: 32px;
+  }
+  .deliv__item p {
+    color: var(--muted);
+  }
+
+  /* ---- Work ---- */
+  .svc-work {
+    display: grid;
+    gap: clamp(64px, 7vw, 104px) clamp(28px, 3vw, 48px);
+  }
+  @media (min-width: 900px) {
+    .svc-work {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .text-link {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.25s;
+  }
+  .text-link:hover {
+    text-decoration-color: var(--lime);
+  }
+
+  /* ---- FAQ ---- */
+  .faq {
+    display: grid;
+    gap: 40px;
+  }
+  @media (min-width: 1000px) {
+    .faq {
+      grid-template-columns: 1fr 1.4fr;
+      gap: 80px;
+      align-items: start;
+    }
+  }
+  .faq__title {
+    margin-top: 28px;
+  }
+  .faq__list {
+    border-top: 1px solid var(--line);
+  }
+  .faq__item {
+    border-bottom: 1px solid var(--line);
+  }
+  .faq__item summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 24px 0;
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq__item h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(18px, 1.6vw, 22px);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    transition: color 0.25s;
+  }
+  .faq__item summary:hover h3 {
+    color: var(--lime);
+  }
+  .faq__icon {
+    position: relative;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+  }
+  .faq__icon::before,
+  .faq__icon::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 11px;
+    height: 1.5px;
+    background: currentColor;
+    transform: translate(-50%, -50%);
+    transition: transform 0.35s var(--ease-out);
+  }
+  .faq__icon::after {
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+  .faq__item[open] .faq__icon::after {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  .faq__item p {
+    color: var(--muted);
+    max-width: 62ch;
+    padding-bottom: 26px;
+  }
+
+  /* ---- Other services ---- */
+  .more {
+    display: grid;
+    gap: 16px;
+  }
+  @media (min-width: 900px) {
+    .more {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .more__card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100%;
+    padding: clamp(24px, 2.4vw, 32px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-card);
+    transition:
+      border-color 0.3s,
+      background-color 0.3s;
+  }
+  .more__card:hover {
+    border-color: var(--line-strong);
+    background: var(--bg-elev);
+  }
+  .more__text {
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .more__go {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 12px;
+    color: var(--lime);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .more__go :global(svg) {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.4s var(--ease-out);
+  }
+  .more__card:hover .more__go :global(svg) {
+    transform: translateX(4px);
+  }
+</style>
