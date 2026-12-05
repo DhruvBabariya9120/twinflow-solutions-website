@@ -48,11 +48,14 @@ git remote add origin https://github.com/YOUR-ORG/twinflow-website.git
 git push -u origin main
 ```
 
-**Commit email:** Vercel's free plan only deploys commits whose email belongs to the GitHub account that owns the project, and blocks the rest ("Deployment Blocked … could not be matched to a GitHub account"). This repo commits as `Twinflow Solutions` with that account's private noreply address (GitHub → Settings → Emails), set in this folder only, so no personal email appears in the history:
+**Commit email:** Vercel's free plan only deploys commits whose email belongs to the GitHub account that owns the Vercel project, and blocks the rest ("Deployment Blocked … could not be matched to a GitHub account"). So:
 
-```powershell
-git config user.email "ID+USERNAME@users.noreply.github.com"
-```
+- The owner commits with an email on their GitHub account. The private noreply address (GitHub → Settings → Emails) keeps a personal email out of the history:
+
+  ```powershell
+  git config user.email "ID+USERNAME@users.noreply.github.com"
+  ```
+- Changes from anyone else come in as a pull request, and the owner merges it on GitHub with **Create a merge commit**. That merge commit is the owner's, so Vercel deploys it. (Squash or rebase would keep the other person as author, and Vercel would block it.)
 
 ## 3. Import the project into Vercel
 
@@ -81,7 +84,7 @@ git config user.email "ID+USERNAME@users.noreply.github.com"
 4. Wait until Vercel shows **Valid Configuration** (usually minutes, sometimes a few hours). HTTPS is set up automatically.
 5. For `twinflow.in`: add it to the same project, set it to redirect to `twinflowsolutions.com`, and add its DNS records the same way.
 
-The site's address for search engines and link previews is fixed to `https://www.twinflowsolutions.com` in `astro.config.mjs`. `vercel.json` also sends anyone (and Google) who opens the projects' `*.vercel.app` addresses (`twinflow-website`, `twinflow-solutions-website`) to the same page on the domain, so Google never sees two copies of the site. Preview links for branches keep working as before.
+The site's address for search engines and link previews is fixed to `https://www.twinflowsolutions.com` in `astro.config.mjs`. `vercel.json` also sends anyone (and Google) who opens the project's own address, `twinflow-solutions-website.vercel.app`, to the same page on the domain, so Google never sees two copies of the site. Preview links for branches keep working as before.
 
 ## 5. Studio email (hello@twinflowsolutions.com)
 
