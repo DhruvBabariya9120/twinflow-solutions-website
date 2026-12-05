@@ -1,0 +1,160 @@
+---
+import { Image } from 'astro:assets';
+import { clients, logoShape } from '../data/site';
+
+const list = Object.values(clients);
+// Each group holds the logos twice so the strip stays dense even on very wide screens.
+const row = [...list, ...list];
+---
+
+<section class="clients" aria-labelledby="clients-label">
+  <p id="clients-label" class="clients__label container">Businesses we've designed & built for</p>
+
+  <!--
+    Two identical groups, each at least as wide as the screen, slide left together.
+    When the first has moved fully out of view the loop restarts at the same picture,
+    so it never shows a gap or a jump, at any screen width.
+  -->
+  <div class="marquee">
+    {[0, 1].map((copy) => (
+      <ul class="marquee__group" role="list" aria-hidden={copy ? 'true' : undefined}>
+        {row.map((c, i) => {
+          const dup = copy > 0 || i >= list.length;
+          return (
+            <li
+              class="brand"
+              data-shape={logoShape(c.wordmark ?? c.logo)}
+              data-dup={dup ? '' : undefined}
+              aria-hidden={dup && !copy ? 'true' : undefined}
+              style={`--brand:${c.brand};--ink:${c.ink ?? '#111'}`}
+            >
+              <Image
+                src={c.wordmark ?? c.logo}
+                alt={dup || c.ink ? '' : c.name}
+                height={logoShape(c.wordmark ?? c.logo) === 'square' ? 192 : 150}
+                loading={dup ? 'lazy' : 'eager'}
+              />
+              {c.ink && <span>{c.name}</span>}
+            </li>
+          );
+        })}
+      </ul>
+    ))}
+  </div>
+</section>
+
+<style>
+  .clients {
+    padding-block: 36px 8px;
+    border-top: 1px solid var(--line);
+  }
+  .clients__label {
+    font-size: 12.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 22px;
+  }
+
+  .marquee {
+    --gap: 12px;
+    display: flex;
+    gap: var(--gap);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+  .marquee__group {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: var(--gap);
+    min-width: 100%;
+    animation: marquee 34s linear infinite;
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+
+  /* Each logo sits on its own brand colour, as it does on the client's site */
+  .brand {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 68px;
+    padding: 0 20px;
+    border-radius: 14px;
+    background: var(--brand);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+  .brand :global(img) {
+    height: 34px;
+    width: auto;
+    max-width: 170px;
+    object-fit: contain;
+  }
+  .brand[data-shape='square'] :global(img) {
+    height: 50px;
+  }
+  .brand span {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 14.5px;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    max-width: 11ch;
+    color: var(--ink);
+  }
+
+  @media (min-width: 700px) {
+    .clients {
+      padding-block: 44px 12px;
+    }
+    .clients__label {
+      font-size: 13px;
+      margin-bottom: 26px;
+    }
+    .marquee {
+      --gap: 16px;
+    }
+    .brand {
+      height: 88px;
+      padding: 0 30px;
+      border-radius: 18px;
+    }
+    .brand :global(img) {
+      height: 46px;
+      max-width: 240px;
+    }
+    .brand[data-shape='square'] :global(img) {
+      height: 64px;
+    }
+    .brand span {
+      font-size: 17px;
+    }
+  }
+
+  /* Motion paused or reduced: show every logo at once instead of a frozen strip */
+  :global(.no-motion) .marquee {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-inline: var(--pad);
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  :global(.no-motion) .marquee__group {
+    flex-wrap: wrap;
+    justify-content: center;
+    min-width: 0;
+    flex-shrink: 1;
+    animation: none;
+  }
+  :global(.no-motion) .marquee__group[aria-hidden],
+  :global(.no-motion) .brand[data-dup] {
+    display: none;
+  }
+</style>

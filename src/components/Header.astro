@@ -1,0 +1,263 @@
+---
+import Logo from './Logo.astro';
+import { nav } from '../data/site';
+---
+
+<header class="header" data-header>
+  <div class="header__inner container">
+    <a href="#top" class="header__logo" aria-label="Twinflow, back to top">
+      <Logo size={24} />
+    </a>
+
+    <nav class="header__nav" aria-label="Main">
+      <ul role="list">
+        {nav.map((item) => (
+          <li><a href={item.href} class="header__link">{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="header__actions">
+      <button
+        class="motion-toggle"
+        type="button"
+        data-motion-toggle
+        aria-pressed="false"
+        title="Pause or play animations"
+      >
+        <span class="motion-toggle__dot" aria-hidden="true"></span>
+        <span class="motion-toggle__label">Pause motion</span>
+      </button>
+      <a href="#contact" class="btn btn--primary btn--sm header__cta">
+        Start a project
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-btn>
+        <span class="sr-only">Menu</span>
+        <span class="menu-btn__bar" aria-hidden="true"></span>
+        <span class="menu-btn__bar" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu" data-mobile-menu hidden>
+    <nav aria-label="Mobile">
+      <ul role="list">
+        {nav.map((item, i) => (
+          <li style={`--i:${i}`}><a href={item.href} data-menu-link>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <a href="#contact" class="btn btn--primary" data-menu-link>Start a project</a>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: var(--header-h);
+    transition:
+      transform 0.5s var(--ease-out),
+      background-color 0.4s,
+      border-color 0.4s;
+    border-bottom: 1px solid transparent;
+  }
+  .header.is-scrolled {
+    background: rgba(10, 10, 11, 0.72);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border-bottom-color: var(--line);
+  }
+  .header.is-hidden {
+    transform: translateY(-100%);
+  }
+  /* Phones: motion dot | logo (centred) | menu.  Desktop: logo | nav | actions. */
+  .header__inner {
+    height: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+  .header__logo {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+  }
+  @media (min-width: 901px) {
+    .header__inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+    }
+  }
+  .header__nav ul {
+    display: flex;
+    gap: 4px;
+  }
+  .header__link {
+    display: block;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 14.5px;
+    color: var(--muted);
+    transition: color 0.25s, background-color 0.25s;
+  }
+  .header__link:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.06);
+  }
+  /* On phones the action buttons join the header grid directly: dot on the left, menu on the right */
+  .header__actions {
+    display: contents;
+  }
+  .header__actions .motion-toggle {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+  }
+  .header__actions .menu-btn {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+  @media (min-width: 901px) {
+    .header__actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+  }
+
+  .motion-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+    transition: color 0.25s, border-color 0.25s;
+  }
+  .motion-toggle:hover {
+    color: var(--text);
+    border-color: var(--line-strong);
+  }
+  .motion-toggle__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--lime);
+    box-shadow: 0 0 10px var(--lime);
+  }
+  .motion-toggle[aria-pressed='true'] .motion-toggle__dot {
+    background: var(--faint);
+    box-shadow: none;
+  }
+
+  .menu-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    position: relative;
+  }
+  .menu-btn__bar {
+    position: absolute;
+    left: 13px;
+    right: 13px;
+    height: 1.5px;
+    background: var(--text);
+    transition: transform 0.4s var(--ease-out);
+  }
+  .menu-btn__bar:first-of-type {
+    top: 17px;
+  }
+  .menu-btn__bar:last-of-type {
+    top: 25px;
+  }
+  .menu-btn[aria-expanded='true'] .menu-btn__bar:first-of-type {
+    transform: translateY(4px) rotate(45deg);
+  }
+  .menu-btn[aria-expanded='true'] .menu-btn__bar:last-of-type {
+    transform: translateY(-4px) rotate(-45deg);
+  }
+
+  .mobile-menu {
+    position: fixed;
+    inset: var(--header-h) 0 0;
+    background: var(--bg);
+    padding: 32px var(--pad) 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .mobile-menu[hidden] {
+    display: none;
+  }
+  .mobile-menu ul {
+    display: grid;
+    gap: 4px;
+  }
+  .mobile-menu li a {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(40px, 11vw, 64px);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.15;
+    animation: menu-in 0.6s var(--ease-out) both;
+    animation-delay: calc(var(--i) * 60ms);
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+
+  /* Mobile first: phones get the menu button and a compact motion toggle;
+     the full nav and labels appear as the screen gets wider. */
+  .header__nav,
+  .header__cta {
+    display: none;
+  }
+  .menu-btn {
+    display: block;
+  }
+  .motion-toggle {
+    width: 44px;
+    height: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+  .motion-toggle__label {
+    display: none;
+  }
+  @media (min-width: 901px) {
+    .header__nav {
+      display: block;
+    }
+    .header__cta {
+      display: inline-flex;
+    }
+    .menu-btn {
+      display: none;
+    }
+    .motion-toggle {
+      width: 42px;
+      height: 42px;
+    }
+  }
+  @media (min-width: 1081px) {
+    .motion-toggle {
+      width: auto;
+      padding: 0 14px;
+    }
+    .motion-toggle__label {
+      display: inline;
+    }
+  }
+</style>

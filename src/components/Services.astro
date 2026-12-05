@@ -1,0 +1,219 @@
+---
+import { services, projects, stackSummary, type ServiceKey } from '../data/site';
+
+const shipped = (key: ServiceKey) => projects.filter((p) => p.type === key).length;
+
+// Simple 24px line icons, one per service
+const icons: Record<ServiceKey, string> = {
+  design: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/>',
+  static: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M6.5 6.5h.01M9 6.5h.01"/>',
+  dynamic:
+    '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.66 3.58 3 8 3s8-1.34 8-3V6M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/>',
+  saas: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  mobile: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
+  motion: '<path d="M3 12c2.5-5 5.5-5 8 0s5.5 5 8 0"/><path d="M3 18c2.5-5 5.5-5 8 0s5.5 5 8 0" opacity=".45"/>',
+};
+---
+
+<section class="section services" id="services" aria-labelledby="services-title">
+  <div class="container">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow" data-reveal>What we do</p>
+        <h2 id="services-title" class="h-section" data-split>
+          From the first screen to a full <span class="serif accent">product.</span>
+        </h2>
+      </div>
+      <p class="lead" data-reveal>
+        Design and development under one roof. We design the interface first, then build it as a website, a SaaS product or a mobile app, so nothing gets lost between designer and developer.
+      </p>
+    </div>
+
+    <ul class="services__grid" role="list" data-stagger>
+      {services.map((s) => {
+        const count = shipped(s.key);
+        return (
+          <li class="service" data-key={s.key}>
+            <div class="service__top">
+              <span class="service__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <Fragment set:html={icons[s.key]} />
+                </svg>
+              </span>
+              {count > 0 && <span class="service__tag">{count} live</span>}
+            </div>
+            <h3 class="h-card">{s.title}</h3>
+            <p class="service__text">{s.text}</p>
+            <ul class="service__points" role="list">
+              {s.points.map((p) => <li>{p}</li>)}
+            </ul>
+          </li>
+        );
+      })}
+    </ul>
+
+    <div class="stackbar" data-reveal>
+      <p class="stackbar__label">Our stack, across live projects</p>
+      <ul class="stackbar__list" role="list">
+        {stackSummary.map((t) => <li>{t}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .services__grid {
+    display: grid;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  @media (min-width: 700px) {
+    .services__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 1100px) {
+    .services__grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .service {
+    --c: var(--text);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: clamp(26px, 2.6vw, 36px);
+    min-height: 320px;
+    background: var(--bg);
+    transition: background-color 0.5s;
+    overflow: hidden;
+  }
+  .service[data-key='design'] {
+    --c: #ffb08a;
+  }
+  .service[data-key='static'] {
+    --c: #9be7ff;
+  }
+  .service[data-key='dynamic'] {
+    --c: var(--lime);
+  }
+  .service[data-key='saas'] {
+    --c: var(--violet);
+  }
+  .service[data-key='mobile'] {
+    --c: #ff8fcf;
+  }
+  .service[data-key='motion'] {
+    --c: #ffd96a;
+  }
+  .service::before {
+    content: '';
+    position: absolute;
+    inset: auto -30% -60% -30%;
+    height: 80%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 22%, transparent), transparent);
+    opacity: 0;
+    transition: opacity 0.6s;
+    pointer-events: none;
+  }
+  .service:hover {
+    background: var(--bg-elev);
+  }
+  .service:hover::before {
+    opacity: 1;
+  }
+  .service__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: auto;
+    padding-bottom: 36px;
+  }
+  .service__icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    color: var(--c);
+    background: color-mix(in srgb, var(--c) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--c) 24%, transparent);
+    transition: transform 0.6s var(--ease-out);
+  }
+  .service__icon svg {
+    width: 22px;
+    height: 22px;
+  }
+  @media (hover: hover) {
+    .service:hover .service__icon {
+      transform: rotate(-6deg) scale(1.06);
+    }
+  }
+  .service__tag {
+    font-size: 12.5px;
+    color: var(--muted);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 4px 10px;
+  }
+  .service__text {
+    color: var(--muted);
+  }
+  .service__points {
+    display: grid;
+    gap: 8px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-size: 14.5px;
+  }
+  .service__points li {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .service__points li::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--c);
+    flex: none;
+  }
+
+  /* ---- Stack strip ---- */
+  .stackbar {
+    display: grid;
+    gap: 16px;
+    margin-top: clamp(28px, 3vw, 44px);
+  }
+  @media (min-width: 900px) {
+    .stackbar {
+      grid-template-columns: 220px 1fr;
+      align-items: center;
+      gap: 32px;
+    }
+  }
+  .stackbar__label {
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .stackbar__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .stackbar__list li {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 500;
+    border: 1px solid var(--line-strong);
+    background: rgba(255, 255, 255, 0.03);
+  }
+</style>

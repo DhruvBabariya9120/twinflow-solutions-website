@@ -1,0 +1,291 @@
+---
+import Icon from './Icon.astro';
+import { site, contactTypes, whatsappLink, phoneLink } from '../data/site';
+
+const wa = whatsappLink();
+const bookHref =
+  site.bookingUrl || `mailto:${site.email}?subject=${encodeURIComponent('Book a call with Twinflow')}`;
+---
+
+<section class="section contact" id="contact" aria-labelledby="contact-title">
+  <canvas
+    class="contact__flow"
+    data-flow="contact"
+    data-merge="0.55"
+    data-merge-end="0.4"
+    data-center="0.5"
+    data-intensity="0.7"
+    aria-hidden="true"></canvas>
+
+  <div class="container contact__layout">
+    <div class="contact__intro">
+      <p class="eyebrow" data-reveal>Start a project</p>
+      <h2 id="contact-title" class="h-display contact__title" data-split>
+        Got a project? Let's make it <span class="serif accent">flow.</span>
+      </h2>
+      <p class="lead" data-reveal>
+        Tell us what you're building. We reply within one working day with next steps and a rough timeline.
+      </p>
+      <div class="contact__direct" data-reveal>
+        <a class="contact__email" href={`mailto:${site.email}`}>{site.email}</a>
+        <div class="contact__quick">
+          {wa && (
+            <a class="btn btn--wa btn--sm" href={wa} target="_blank" rel="noopener">
+              <Icon name="chat" size={18} /> WhatsApp us
+            </a>
+          )}
+          {phoneLink && (
+            <a class="btn btn--ghost btn--sm" href={phoneLink}>
+              <Icon name="phone" size={17} /> Call {site.phone}
+            </a>
+          )}
+          <a class="btn btn--ghost btn--sm" href={bookHref} target={site.bookingUrl ? '_blank' : undefined} rel="noopener">
+            Book a call
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <form class="form" data-contact-form data-email={site.email} data-key={site.formAccessKey || undefined} data-reveal novalidate>
+      <fieldset class="form__types">
+        <legend>What do you need?</legend>
+        <div class="form__chips">
+          {contactTypes.map((t, i) => (
+            <label class="choice">
+              <input type="radio" name="type" value={t} checked={i === 0} />
+              <span>{t}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div class="form__row">
+        <label class="field">
+          <span>Your name</span>
+          <input type="text" name="name" autocomplete="name" enterkeyhint="next" required />
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input type="email" name="email" autocomplete="email" inputmode="email" enterkeyhint="next" required />
+        </label>
+      </div>
+      <div class="form__row">
+        <label class="field">
+          <span>Phone / WhatsApp <em>(optional)</em></span>
+          <input type="tel" name="phone" autocomplete="tel" inputmode="tel" enterkeyhint="next" />
+        </label>
+        <label class="field">
+          <span>Company <em>(optional)</em></span>
+          <input type="text" name="company" autocomplete="organization" enterkeyhint="next" />
+        </label>
+      </div>
+      <!-- Spam trap: people never see or tick this; bots that do are ignored -->
+      <input type="checkbox" name="botcheck" class="form__trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <label class="field">
+        <span>About the project</span>
+        <textarea name="message" rows="4" required></textarea>
+      </label>
+
+      <div class="form__foot">
+        <button class="btn btn--primary" type="submit">
+          Send enquiry
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </button>
+        <p class="form__note" data-form-note role="status">
+          {site.formAccessKey ? 'We reply within one working day.' : 'Opens your email app with the message ready to send.'}
+        </p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .contact {
+    overflow: hidden;
+  }
+  .contact__flow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.55;
+    -webkit-mask-image: radial-gradient(80% 70% at 50% 50%, #000 30%, transparent 100%);
+    mask-image: radial-gradient(80% 70% at 50% 50%, #000 30%, transparent 100%);
+  }
+  .contact__layout {
+    position: relative;
+    display: grid;
+    gap: 56px;
+  }
+  @media (min-width: 1040px) {
+    .contact__layout {
+      grid-template-columns: 1.1fr 1fr;
+      gap: 80px;
+      align-items: end;
+    }
+  }
+  .contact__intro {
+    display: grid;
+    gap: 28px;
+  }
+  .contact__title {
+    font-size: clamp(48px, 7.4vw, 120px);
+    max-width: 10ch;
+  }
+  .contact__direct {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+  }
+  .contact__email {
+    font-family: var(--font-display);
+    font-size: clamp(20px, 2vw, 26px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    border-bottom: 1px solid var(--line-strong);
+    padding-bottom: 2px;
+    transition: border-color 0.3s, color 0.3s;
+  }
+  .contact__email:hover {
+    color: var(--lime);
+    border-color: var(--lime);
+  }
+  .contact__quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .btn--wa {
+    --btn-bg: #25d366;
+    --btn-fg: #06200f;
+  }
+  .btn--wa:hover {
+    --btn-bg: #3ee27b;
+  }
+
+  .form {
+    display: grid;
+    gap: 18px;
+    padding: clamp(24px, 3vw, 40px);
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: rgba(21, 21, 24, 0.8);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .form__types {
+    border: 0;
+    padding: 0;
+  }
+  .form__types legend,
+  .field > span {
+    display: block;
+    font-size: 13.5px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .field em {
+    font-style: normal;
+    color: var(--faint);
+  }
+  .form__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .choice input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .choice span {
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .choice span:hover {
+    border-color: var(--text);
+  }
+  .choice input:checked + span {
+    background: var(--lime);
+    border-color: var(--lime);
+    color: var(--on-accent);
+    font-weight: 600;
+  }
+  .choice input:focus-visible + span {
+    outline: 2px solid var(--lime);
+    outline-offset: 3px;
+  }
+  .form__row {
+    display: grid;
+    gap: 18px;
+  }
+  @media (min-width: 600px) {
+    .form__row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line-strong);
+    background: rgba(255, 255, 255, 0.03);
+    font-size: 16px;
+    transition: border-color 0.25s, background-color 0.25s;
+    resize: vertical;
+  }
+  .field input:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--lime);
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .field input[aria-invalid='true'],
+  .field textarea[aria-invalid='true'] {
+    border-color: #ff7a7a;
+  }
+  .form__trap {
+    display: none;
+  }
+  /* Phones: a full-width send button under the thumb */
+  .form__foot {
+    display: grid;
+    gap: 14px;
+    margin-top: 6px;
+  }
+  .form__foot .btn {
+    justify-content: center;
+  }
+  @media (min-width: 600px) {
+    .form__foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px 20px;
+    }
+  }
+  .form.is-sending .btn {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  .form__note.is-success {
+    color: var(--lime);
+  }
+  .form__note {
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .form__note.is-error {
+    color: #ff9c9c;
+  }
+</style>

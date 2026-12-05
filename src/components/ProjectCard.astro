@@ -1,0 +1,421 @@
+---
+import { Image } from 'astro:assets';
+import { clients, logoShape, projectTypes, type Project } from '../data/site';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const client = clients[project.client];
+const host = (url: string) => new URL(url).host.replace(/^www\./, '') + new URL(url).pathname.replace(/\/$/, '');
+const arrow = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+---
+
+<article
+  class:list={['project', { 'project--featured': project.featured }]}
+  data-project
+  data-type={project.type}
+>
+  <a class="project__media" href={project.url} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+    <div class="browser">
+      <div class="browser__bar">
+        <span></span><span></span><span></span>
+        <em>{host(project.url)}</em>
+      </div>
+      <div class="browser__screen">
+        <Image
+          src={project.image}
+          alt=""
+          widths={[560, 900, 1440]}
+          sizes={project.featured ? '(min-width: 1100px) 760px, 100vw' : '(min-width: 900px) 46vw, 100vw'}
+          loading="lazy"
+        />
+      </div>
+    </div>
+    {project.secondary && (
+      <div class="browser browser--float">
+        <div class="browser__bar">
+          <span></span><span></span><span></span>
+          <em>{host(project.secondary.url)}</em>
+        </div>
+        <div class="browser__screen">
+          <Image src={project.secondary.image} alt="" widths={[480, 800]} sizes="(min-width: 900px) 360px, 60vw" loading="lazy" />
+        </div>
+      </div>
+    )}
+    <span class="project__corner"><Fragment set:html={arrow} /></span>
+  </a>
+
+  <div class="project__body">
+    <div class="project__client">
+      <span class="project__logo" data-shape={logoShape(client.logo)} style={`--brand:${client.brand}`}>
+        <Image src={client.logo} alt="" height={96} />
+      </span>
+      <div>
+        <p class="project__name">{client.name}</p>
+        <p class="project__industry">{project.industry}</p>
+      </div>
+      <span class="type-badge" data-type={project.type}>{projectTypes[project.type].short}</span>
+    </div>
+
+    <h3 class="project__title h-card">{project.title}</h3>
+    <p class="project__summary">{project.summary}</p>
+
+    <dl class="project__facts">
+      <div>
+        <dt>Scope</dt>
+        <dd>{project.scope.join(' · ')}</dd>
+      </div>
+      <div>
+        <dt>Built with</dt>
+        <dd>
+          <ul class="stack" role="list">
+            {project.stack.map((t) => <li>{t}</li>)}
+          </ul>
+        </dd>
+      </div>
+    </dl>
+
+    <div class="project__links">
+      <a class="visit" href={project.url} target="_blank" rel="noopener">
+        <span>{project.linkLabel ?? 'Visit live site'}</span>
+        <span class="visit__icon"><Fragment set:html={arrow} /></span>
+        <span class="sr-only">: {client.name} (opens in a new tab)</span>
+      </a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .project {
+    display: grid;
+    gap: 28px;
+    align-content: start;
+  }
+
+  /* ---- Screenshot ---- */
+  .project__media {
+    position: relative;
+    display: block;
+    border-radius: var(--radius);
+    padding: clamp(14px, 2.2vw, 28px);
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgba(165, 148, 255, 0.16), transparent 60%),
+      radial-gradient(120% 90% at 0% 100%, rgba(200, 245, 90, 0.1), transparent 60%),
+      var(--bg-card);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    transition: border-color 0.4s;
+  }
+  .project__media:hover {
+    border-color: var(--line-strong);
+  }
+  .browser {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow:
+      0 30px 60px -20px rgba(0, 0, 0, 0.6),
+      0 0 0 1px rgba(255, 255, 255, 0.06);
+    transition: transform 0.8s var(--ease-out);
+  }
+  @media (hover: hover) {
+    .project__media:hover .browser:not(.browser--float) {
+      transform: translateY(-6px);
+    }
+  }
+  .browser__bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    background: #1d1d21;
+  }
+  .browser__bar span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #3a3a40;
+  }
+  .browser__bar em {
+    margin-left: 10px;
+    font-style: normal;
+    font-size: 11.5px;
+    color: #8d8b86;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .browser__screen {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+  .browser__screen :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+  .project__corner {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(10, 10, 11, 0.7);
+    border: 1px solid var(--line-strong);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: var(--text);
+    transition:
+      background-color 0.35s,
+      color 0.35s,
+      transform 0.5s var(--ease-out);
+  }
+  .project__corner :global(svg) {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.5s var(--ease-out);
+  }
+  /* Touch screens have no hover, so the arrow is lime from the start to show it can be tapped */
+  @media (hover: none) {
+    .project__corner {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: var(--on-accent);
+    }
+  }
+  @media (hover: hover) {
+    .project__media:hover .project__corner {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: var(--on-accent);
+      transform: scale(1.08);
+    }
+    .project__media:hover .project__corner :global(svg) {
+      transform: rotate(45deg);
+    }
+  }
+
+  /* ---- Copy ---- */
+  .project__body {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    container-type: inline-size;
+  }
+  /* Narrow cards (phones, side-by-side tablet cards): logo + name on one line,
+     the Static / Dynamic / SaaS badge on the next, so the name never gets squeezed.
+     Wide cards: the badge moves up to the right of the name. */
+  .project__client {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 12px 14px;
+  }
+  .project__client > div {
+    min-width: 0;
+  }
+  .project__client .type-badge {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  @container (min-width: 480px) {
+    .project__client {
+      grid-template-columns: auto 1fr auto;
+    }
+    .project__client .type-badge {
+      grid-column: auto;
+      justify-self: end;
+    }
+  }
+  /* Client logo in its own colours, on its own brand background */
+  .project__logo {
+    display: grid;
+    place-items: center;
+    flex: none;
+    height: 52px;
+    min-width: 52px;
+    padding: 8px 10px;
+    border-radius: 14px;
+    background: var(--brand);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  }
+  .project__logo :global(img) {
+    height: 26px;
+    width: auto;
+    max-width: 84px;
+    object-fit: contain;
+  }
+  .project__logo[data-shape='square'] {
+    width: 52px;
+    padding: 5px;
+  }
+  .project__logo[data-shape='square'] :global(img) {
+    height: 42px;
+  }
+  .project__name {
+    font-weight: 600;
+    font-size: 15.5px;
+    line-height: 1.3;
+  }
+  .project__industry {
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .project__title {
+    max-width: 24ch;
+    margin-top: 4px;
+  }
+  .project__summary {
+    color: var(--muted);
+    max-width: 60ch;
+  }
+
+  .project__facts {
+    display: grid;
+    gap: 12px;
+    padding-top: 16px;
+    margin-top: 2px;
+    border-top: 1px solid var(--line);
+  }
+  /* Phones: label above value. Wider: label beside value. */
+  .project__facts > div {
+    display: grid;
+    gap: 6px;
+    align-items: baseline;
+  }
+  @media (min-width: 521px) {
+    .project__facts > div {
+      grid-template-columns: 92px 1fr;
+      gap: 12px;
+    }
+  }
+  .project__facts dt {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .project__facts dd {
+    font-size: 14.5px;
+    color: var(--text);
+  }
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .stack li {
+    padding: 3px 10px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line);
+  }
+
+  /* ---- Visit button ---- */
+  .project__links {
+    margin-top: 10px;
+  }
+  /* Phones: a full-width button that's easy to hit with a thumb */
+  .visit {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    height: 52px;
+    padding: 0 6px 0 22px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    font-weight: 600;
+    font-size: 15px;
+    transition:
+      background-color 0.35s,
+      border-color 0.35s,
+      color 0.35s,
+      transform 0.3s var(--ease-out);
+  }
+  .visit:active {
+    transform: scale(0.98);
+  }
+  @media (min-width: 521px) {
+    .visit {
+      display: inline-flex;
+      width: auto;
+      height: 48px;
+      padding: 0 5px 0 20px;
+      font-size: 14.5px;
+    }
+  }
+  .visit__icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--lime);
+    color: var(--on-accent);
+    transition: transform 0.5s var(--ease-out);
+  }
+  .visit__icon :global(svg) {
+    width: 15px;
+    height: 15px;
+  }
+  @media (hover: hover) {
+    .visit:hover {
+      background: var(--text);
+      border-color: var(--text);
+      color: var(--bg);
+    }
+    .visit:hover .visit__icon {
+      transform: rotate(45deg);
+    }
+  }
+
+  /* ---- Featured: screenshot and copy side by side ---- */
+  @media (min-width: 1000px) {
+    .project--featured {
+      grid-column: 1 / -1;
+      grid-template-columns: 1.4fr 1fr;
+      gap: clamp(40px, 5vw, 80px);
+      align-items: center;
+    }
+    .project--featured .project__media {
+      padding: 40px 120px 72px 40px;
+    }
+    .project--featured .project__title {
+      font-size: clamp(28px, 2.8vw, 40px);
+    }
+  }
+  .browser--float {
+    position: absolute;
+    width: 44%;
+    right: 10px;
+    bottom: 10px;
+    transform: rotate(2.5deg);
+    transition: transform 0.8s var(--ease-out);
+  }
+  @media (hover: hover) {
+    .project__media:hover .browser--float {
+      transform: rotate(0deg) translateY(-10px);
+    }
+  }
+  @media (min-width: 1000px) {
+    .browser--float {
+      width: 46%;
+      right: 20px;
+      bottom: 20px;
+    }
+  }
+</style>

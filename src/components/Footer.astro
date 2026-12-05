@@ -1,0 +1,126 @@
+---
+import Logo from './Logo.astro';
+import { site, nav, whatsappLink, phoneLink } from '../data/site';
+
+const socials = site.socials.filter((s) => s.url);
+const wa = whatsappLink();
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <Logo size={26} />
+        <p>UI design and development studio. Websites, SaaS products and mobile apps, designed and built by two founders.</p>
+      </div>
+      <nav aria-label="Footer">
+        <ul role="list" class="footer__links">
+          {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+      <div class="footer__contact">
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+        {wa && <a href={wa} target="_blank" rel="noopener">WhatsApp us</a>}
+        {phoneLink && <a href={phoneLink}>{site.phone}</a>}
+        {site.location && <span>{site.location}</span>}
+        {socials.length > 0 && (
+          <ul role="list" class="footer__socials">
+            {socials.map((s) => (
+              <li><a href={s.url} target="_blank" rel="noopener">{s.label}</a></li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+
+    <p class="footer__word" aria-hidden="true" data-footer-word>Twinflow</p>
+
+    <div class="footer__bottom">
+      <span>© {year} {site.legalName}. All rights reserved.</span>
+      <a href="#top" class="footer__top-link">Back to top ↑</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--line);
+    padding-top: clamp(64px, 8vw, 104px);
+    padding-bottom: 32px;
+    overflow: hidden;
+  }
+  .footer__top {
+    display: grid;
+    gap: 40px;
+  }
+  @media (min-width: 900px) {
+    .footer__top {
+      grid-template-columns: 1.4fr 1fr 1fr;
+    }
+  }
+  .footer__brand {
+    display: grid;
+    gap: 18px;
+    align-content: start;
+  }
+  .footer__brand p {
+    color: var(--muted);
+    max-width: 40ch;
+  }
+  .footer__links,
+  .footer__contact {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+  .footer__links a,
+  .footer__contact a {
+    transition: color 0.25s;
+  }
+  .footer__links a:hover,
+  .footer__contact a:hover {
+    color: var(--lime);
+  }
+  .footer__contact span {
+    color: var(--muted);
+  }
+  .footer__socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 8px;
+  }
+  /* The wordmark is sized from the footer's own width (cqi), so it always fits edge to edge
+     at every screen size instead of overflowing on wide screens. */
+  .footer > .container {
+    container-type: inline-size;
+  }
+  .footer__word {
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: 24.6cqi;
+    line-height: 0.8;
+    letter-spacing: -0.065em;
+    padding: 0.02em 0.06em 0.04em 0;
+    margin: clamp(56px, 8vw, 112px) 0 clamp(24px, 3vw, 40px) -0.04em;
+    background: linear-gradient(100deg, var(--lime), var(--violet) 70%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    white-space: nowrap;
+  }
+  .footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--muted);
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .footer__top-link:hover {
+    color: var(--text);
+  }
+</style>

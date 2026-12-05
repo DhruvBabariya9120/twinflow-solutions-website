@@ -1,0 +1,156 @@
+---
+import { heroStats } from '../data/site';
+---
+
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <canvas
+    class="hero__flow"
+    data-flow="hero"
+    data-merge="0.72"
+    data-merge-end="0.32"
+    data-center="0.6"
+    aria-hidden="true"></canvas>
+
+  <div class="hero__inner container">
+    <p class="eyebrow" data-reveal data-delay="0.1">Twinflow Solutions · UI design, web & app development</p>
+
+    <h1 id="hero-title" class="hero__title h-display" data-split="hero">
+      We design & build websites and apps that <span class="serif accent">flow.</span>
+    </h1>
+
+    <div class="hero__row">
+      <p class="lead" data-reveal data-delay="0.5">
+        A two-person design and development studio. We design the UI, then build it as <strong>static and dynamic websites, SaaS products and mobile apps</strong> for manufacturers, exporters, schools and service businesses. You work directly with the two people who make it.
+      </p>
+      <div class="hero__ctas" data-reveal data-delay="0.65">
+        <a href="#contact" class="btn btn--primary">
+          Start a project
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </a>
+        <a href="#work" class="btn btn--ghost">See our work</a>
+      </div>
+    </div>
+
+    <dl class="hero__stats" data-reveal data-delay="0.8">
+      {heroStats.map((s) => (
+        <div class="stat">
+          <dt class="stat__label">{s.label}</dt>
+          <dd class="stat__value">
+            <span data-count={s.value}>{s.value}</span>{s.suffix}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    align-items: flex-end;
+    padding-top: calc(var(--header-h) + 48px);
+    padding-bottom: 40px;
+    overflow: hidden;
+  }
+  .hero::before {
+    /* soft glow where the strands meet */
+    content: '';
+    position: absolute;
+    width: 70vw;
+    height: 70vw;
+    right: -20vw;
+    top: 10%;
+    background: radial-gradient(closest-side, rgba(165, 148, 255, 0.12), rgba(200, 245, 90, 0.05) 55%, transparent);
+    pointer-events: none;
+  }
+  .hero__flow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 28%, #000 88%, transparent 100%);
+  }
+  .hero__inner {
+    position: relative;
+    display: grid;
+    gap: clamp(28px, 4vw, 44px);
+  }
+  .hero__title {
+    max-width: 13ch;
+    font-size: clamp(44px, 7.6vw, 128px);
+  }
+  .hero__title .serif {
+    font-size: 1.08em;
+    letter-spacing: -0.02em;
+  }
+  .hero__row {
+    display: grid;
+    gap: 28px;
+    align-items: end;
+  }
+  .hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  @media (min-width: 960px) {
+    .hero__row {
+      grid-template-columns: 1fr auto;
+      gap: 64px;
+    }
+  }
+
+  .hero__stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border-top: 1px solid var(--line);
+    margin-top: clamp(8px, 3vw, 32px);
+  }
+  @media (min-width: 760px) {
+    .hero__stats {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .stat {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 22px 20px 4px 0;
+  }
+  /* Phones: a 2×2 grid. Wider screens: one row of four. */
+  .stat:nth-child(even) {
+    padding-left: 20px;
+    border-left: 1px solid var(--line);
+  }
+  .stat:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 760px) {
+    .stat + .stat {
+      padding-left: 20px;
+      border-left: 1px solid var(--line);
+    }
+    .stat:nth-child(n + 3) {
+      border-top: 0;
+    }
+  }
+  .stat__value {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(36px, 4.4vw, 60px);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat__label {
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--muted);
+    max-width: 22ch;
+  }
+</style>

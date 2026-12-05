@@ -1,0 +1,114 @@
+---
+import { steps } from '../data/site';
+---
+
+<section class="section process" id="process" aria-labelledby="process-title">
+  <div class="container process__layout">
+    <div class="process__intro">
+      <p class="eyebrow" data-reveal>How we work</p>
+      <h2 id="process-title" class="h-section" data-split>
+        Four steps, no <span class="serif accent">surprises.</span>
+      </h2>
+      <p class="lead" data-reveal>
+        You always know what's happening, what's next, and what it costs.
+      </p>
+    </div>
+
+    <div class="process__list" data-process>
+      <span class="process__rail" aria-hidden="true"><span class="process__progress" data-process-progress></span></span>
+      <ol role="list">
+        {steps.map((s, i) => (
+          <li class="step" data-step>
+            <span class="step__num">0{i + 1}</span>
+            <div>
+              <h3 class="h-card">{s.title}</h3>
+              <p>{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .process__layout {
+    display: grid;
+    gap: 56px;
+  }
+  @media (min-width: 1000px) {
+    .process__layout {
+      grid-template-columns: 1fr 1.1fr;
+      gap: 96px;
+      align-items: start;
+    }
+    .process__intro {
+      position: sticky;
+      top: calc(var(--header-h) + 48px);
+    }
+  }
+  .process__intro {
+    display: grid;
+    gap: 28px;
+  }
+  .process__list {
+    position: relative;
+    display: grid;
+    gap: 0;
+  }
+  .process__rail {
+    position: absolute;
+    left: 23px;
+    top: 24px;
+    bottom: 24px;
+    width: 2px;
+    background: var(--line);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .process__progress {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--lime), var(--violet));
+    transform-origin: top;
+  }
+  .js:not(.no-motion) .process__progress {
+    transform: scaleY(0);
+  }
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 28px;
+    padding-block: 28px clamp(48px, 6vw, 80px);
+  }
+  .step__num {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: all 0.5s var(--ease-out);
+  }
+  .step.is-active .step__num,
+  .no-motion .step__num {
+    background: var(--lime);
+    border-color: var(--lime);
+    color: var(--on-accent);
+  }
+  .step h3 {
+    margin: 10px 0 12px;
+  }
+  .step p {
+    color: var(--muted);
+    max-width: 46ch;
+  }
+</style>

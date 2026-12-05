@@ -1,0 +1,117 @@
+---
+import ProjectCard from './ProjectCard.astro';
+import { projects, projectTypes, type ProjectType } from '../data/site';
+
+const filters: { key: 'all' | ProjectType; label: string; count: number }[] = [
+  { key: 'all', label: 'All work', count: projects.length },
+  ...(Object.keys(projectTypes) as ProjectType[]).map((key) => ({
+    key,
+    label: projectTypes[key].label,
+    count: projects.filter((p) => p.type === key).length,
+  })),
+];
+---
+
+<section class="section work" id="work" aria-labelledby="work-title">
+  <div class="container">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow" data-reveal>Selected work</p>
+        <h2 id="work-title" class="h-section" data-split>
+          Eight projects. Three kinds of <span class="serif accent">builds.</span>
+        </h2>
+      </div>
+      <p class="lead" data-reveal>
+        Company websites, a dynamic school website and a SaaS portal with real logins, each designed and built by us. Every project here is live, so open any of them and try it.
+      </p>
+    </div>
+
+    <div class="filters" role="group" aria-label="Filter projects by type" data-filters data-reveal>
+      {filters.map((f, i) => (
+        <button type="button" class="filter" data-filter={f.key} aria-pressed={i === 0 ? 'true' : 'false'}>
+          {f.label}
+          <span class="filter__count">{f.count}</span>
+        </button>
+      ))}
+    </div>
+    <p class="sr-only" aria-live="polite" data-filter-status></p>
+
+    <div class="work__grid" data-work-grid>
+      {projects.map((p) => <ProjectCard project={p} />)}
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Phones: one swipeable row that runs to the screen edges, instead of three stacked lines */
+  .filters {
+    display: flex;
+    gap: 8px;
+    margin: 0 calc(var(--pad) * -1) clamp(36px, 4vw, 56px);
+    padding: 2px var(--pad);
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .filters::-webkit-scrollbar {
+    display: none;
+  }
+  @media (min-width: 700px) {
+    .filters {
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-inline: 0;
+      padding-inline: 0;
+      overflow: visible;
+    }
+  }
+  .filter {
+    flex: none;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 8px 0 18px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--muted);
+    transition: color 0.25s, background-color 0.25s, border-color 0.25s;
+  }
+  .filter:hover {
+    color: var(--text);
+    border-color: var(--text);
+  }
+  .filter[aria-pressed='true'] {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+  }
+  .filter__count {
+    display: grid;
+    place-items: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .filter[aria-pressed='true'] .filter__count {
+    background: rgba(0, 0, 0, 0.1);
+  }
+  .work__grid {
+    display: grid;
+    gap: clamp(64px, 7vw, 104px) clamp(28px, 3vw, 48px);
+  }
+  @media (min-width: 900px) {
+    .work__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .work__grid :global([data-project].is-hidden) {
+    display: none;
+  }
+</style>

@@ -1,0 +1,56 @@
+---
+/** Twinflow mark: two strands that meet and continue as one. */
+interface Props {
+  size?: number;
+  withWordmark?: boolean;
+  class?: string;
+}
+const { size = 30, withWordmark = true, class: className = '' } = Astro.props;
+const id = `tf-grad-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<span class:list={['logo', className]}>
+  <svg
+    class="logo__mark"
+    width={size * 1.6}
+    height={size}
+    viewBox="0 0 48 30"
+    fill="none"
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id={id} x1="26" y1="0" x2="46" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="var(--lime)"></stop>
+        <stop offset="1" stop-color="var(--violet)"></stop>
+      </linearGradient>
+    </defs>
+    <path class="logo__strand" d="M3 5c11 0 13 10 23 10" stroke="var(--lime)" stroke-width="3.2" stroke-linecap="round"></path>
+    <path class="logo__strand" d="M3 25c11 0 13-10 23-10" stroke="var(--violet)" stroke-width="3.2" stroke-linecap="round"></path>
+    <path class="logo__strand" d="M26 15h19" stroke={`url(#${id})`} stroke-width="3.2" stroke-linecap="round"></path>
+  </svg>
+  {withWordmark && <span class="logo__word">Twinflow</span>}
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo__mark {
+    flex: none;
+  }
+  /* Same lime-to-violet gradient as the big footer wordmark */
+  .logo__word {
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: 21px;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    padding-right: 0.06em;
+    background: linear-gradient(100deg, var(--lime) 10%, var(--violet) 85%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+</style>
