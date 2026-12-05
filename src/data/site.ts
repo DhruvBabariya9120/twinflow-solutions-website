@@ -31,9 +31,15 @@ export const site = {
   name: 'Twinflow',
   legalName: 'Twinflow Solutions',
   url: 'https://twinflowsolutions.com',
-  title: 'Twinflow Solutions — UI design, web, SaaS & mobile app development',
+  // What Google shows as the blue link (keep it under ~60 characters) and the grey text below it
+  // (under ~155). Both name the city so the site can rank for searches like "website developer Ahmedabad":
+  // keep them in step with `location`.
+  title: 'Twinflow Solutions | Website & App Development, Ahmedabad',
   description:
-    'Twinflow is a two-person studio that designs UIs and builds static websites, dynamic websites, SaaS products and mobile apps for manufacturers, exporters, schools and service businesses.',
+    'Web design and development studio in Ahmedabad. We design UI/UX and build fast websites, SaaS products and mobile apps. See 8 live client projects.',
+  // TODO (optional): the code from Google Search Console's "HTML tag" method, e.g. 'AbC123…'.
+  // Not needed if your friend verifies the domain with a DNS TXT record instead (recommended).
+  googleSiteVerification: '',
   email: 'hello@twinflowsolutions.com', // TODO: create this mailbox once the domain is bought
   // TODO: the studio's WhatsApp Business number, digits only with country code, e.g. '919876543210'.
   // When set, WhatsApp buttons appear in the contact section and the footer.
