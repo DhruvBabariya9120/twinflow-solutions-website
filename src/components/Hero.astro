@@ -1,5 +1,8 @@
 ---
-import { heroStats } from '../data/site';
+import { heroStats, site } from '../data/site';
+
+// "Ahmedabad" from "Ahmedabad, India": people search for a web developer by city, so the intro names it.
+const city = site.location.split(',')[0].trim();
 ---
 
 <section class="hero" id="top" aria-labelledby="hero-title">
@@ -20,7 +23,7 @@ import { heroStats } from '../data/site';
 
     <div class="hero__row">
       <p class="lead" data-reveal data-delay="0.5">
-        A two-person design and development studio. We design the UI, then build it as <strong>static and dynamic websites, SaaS products and mobile apps</strong> for manufacturers, exporters, schools and service businesses. You work directly with the two people who make it.
+        A two-person web design and development studio{city && ` in ${city}`}. We design the UI, then build it as <strong>static and dynamic websites, SaaS products and mobile apps</strong> for manufacturers, exporters, schools and service businesses. You work directly with the two people who make it.
       </p>
       <div class="hero__ctas" data-reveal data-delay="0.65">
         <a href="#contact" class="btn btn--primary">
