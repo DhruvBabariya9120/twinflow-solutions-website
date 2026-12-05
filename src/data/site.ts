@@ -46,9 +46,6 @@ export const site = {
   whatsapp: '',
   // TODO: a studio phone number to show, e.g. '+91 98765 43210'. Empty hides the call buttons.
   phone: '',
-  // TODO: free access key from https://web3forms.com (sign up with the studio email).
-  // When set, the contact form sends enquiries straight to your inbox. When empty, it opens the visitor's email app.
-  formAccessKey: '',
   bookingUrl: '', // TODO: optional Cal.com / Calendly link. When empty, "Book a call" opens an email instead.
   location: 'Ahmedabad, India', // TODO: confirm, or set to '' to hide
   socials: [

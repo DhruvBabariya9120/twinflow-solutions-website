@@ -51,7 +51,7 @@ const bookHref =
       </div>
     </div>
 
-    <form class="form" data-contact-form data-email={site.email} data-key={site.formAccessKey || undefined} data-reveal novalidate>
+    <form class="form" data-contact-form data-email={site.email} data-reveal novalidate>
       <fieldset class="form__types">
         <legend>What do you need?</legend>
         <div class="form__chips">
@@ -97,7 +97,7 @@ const bookHref =
           <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
         </button>
         <p class="form__note" data-form-note role="status">
-          {site.formAccessKey ? 'We reply within one working day.' : 'Opens your email app with the message ready to send.'}
+          We reply within one working day.
         </p>
       </div>
     </form>

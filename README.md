@@ -19,7 +19,6 @@ Search that file for `TODO` to find what still needs your details:
 
 - `email`: create the mailbox once the domain is registered
 - `whatsapp` and `phone`: when set, WhatsApp and call buttons appear in the Contact section and the footer
-- `formAccessKey`: a free key from [web3forms.com](https://web3forms.com) so the contact form sends enquiries straight to your inbox
 - `bookingUrl`: Cal.com / Calendly link, optional
 - `socials`: company pages only (entries with an empty URL are hidden)
 

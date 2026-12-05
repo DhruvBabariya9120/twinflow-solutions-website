@@ -1,14 +1,13 @@
 /**
  * Contact form.
- * - With a Web3Forms access key (site.formAccessKey), enquiries are sent straight to the studio inbox.
- * - Without one, or if sending fails, the visitor's email app opens with the enquiry filled in.
+ * - Enquiries are posted to /api/enquiry, which emails them to the studio inbox through Resend.
+ * - If sending fails, the visitor's email app opens with the enquiry filled in.
  */
 export function initContactForm() {
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
   if (!form) return;
   const note = form.querySelector<HTMLElement>('[data-form-note]');
   const to = form.dataset.email ?? '';
-  const key = form.dataset.key ?? '';
 
   const say = (text: string, kind: 'error' | 'success' | '' = '') => {
     if (!note) return;
@@ -55,22 +54,14 @@ export function initContactForm() {
     }
 
     const data = new FormData(form);
-    if (!key) return openEmail(data);
-
     form.classList.add('is-sending');
     say('Sending…');
     try {
       const payload = Object.fromEntries(data.entries());
-      const res = await fetch('https://api.web3forms.com/submit', {
+      const res = await fetch('/api/enquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          ...payload,
-          access_key: key,
-          subject: `New enquiry: ${payload.type} from ${payload.name}`,
-          from_name: 'Twinflow website',
-          botcheck: data.has('botcheck'),
-        }),
+        body: JSON.stringify({ ...payload, botcheck: data.has('botcheck') }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.success === false) throw new Error(json.message || res.statusText);
