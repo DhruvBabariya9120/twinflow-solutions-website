@@ -1,6 +1,7 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, envField } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import vercel from '@astrojs/vercel';
 
 // The site's one public address. Canonical links, the link-preview image, structured data,
 // the sitemap and robots.txt all use it, so every other address (the bare domain, the vercel.app ones,
@@ -9,4 +10,15 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://www.twinflowsolutions.com',
   integrations: [sitemap()],
+  // Pages stay static; only routes that opt out of prerendering (the enquiry API) run as Vercel functions.
+  adapter: vercel(),
+  env: {
+    // Server-only secrets for the contact form (src/pages/api/enquiry.ts). Set them in .env locally
+    // and in Vercel → Project → Settings → Environment Variables. Never exposed to the browser.
+    schema: {
+      RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      FROM_MAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      TO_MAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
+    },
+  },
 });

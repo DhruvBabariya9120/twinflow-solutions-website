@@ -1,6 +1,6 @@
 # Deploying the Twinflow site on Vercel
 
-The site is a static Astro build, so Vercel needs no adapter, no server and no environment variables. Pushing to GitHub publishes a new version automatically.
+The pages are a static Astro build. The one exception is the contact form's `/api/enquiry` endpoint, which runs as a Vercel function (through the `@astrojs/vercel` adapter) and needs the three environment variables in step 6. Pushing to GitHub publishes a new version automatically.
 
 **Staying anonymous:** create the GitHub and Vercel accounts as the studio (for example a GitHub organisation and a Vercel team named `twinflow`), not under your personal names. Vercel preview links include the account or team name, and a public repository shows its owner.
 
@@ -15,7 +15,6 @@ Open `src/data/site.ts` and fill in the `TODO` values you have now. Anything lef
 | `email` | Shown in Contact and the footer (needs the mailbox from step 5) |
 | `whatsapp` | Digits with country code, e.g. `919876543210`. Adds WhatsApp buttons in the Contact section and the footer |
 | `phone` | e.g. `+91 98765 43210`. Adds "Call" buttons |
-| `formAccessKey` | Web3Forms key (step 6). Makes the form deliver enquiries to your inbox |
 | `location`, `bookingUrl`, `socials` | Optional |
 
 Then check that it builds:
@@ -97,11 +96,22 @@ The provider gives you `MX` and `TXT` records. Add them at the same DNS page as 
 
 ## 6. Make the contact form deliver to your inbox
 
-1. Go to [web3forms.com](https://web3forms.com), enter the studio email, and copy the access key they send.
-2. Paste it into `formAccessKey` in `src/data/site.ts`, then commit and push (step 7).
-3. Send yourself a test enquiry from the live site, on your phone.
+The form sends enquiries through [Resend](https://resend.com).
 
-Without a key the form still works: it opens the visitor's email app with the message filled in.
+1. Sign up at resend.com, add and verify the domain (`twinflowsolutions.com`) under **Domains** by adding the DNS records it shows, then create an API key under **API Keys**.
+2. In Vercel → Project → **Settings → Environment Variables**, add:
+
+   | Name | Value |
+   | --- | --- |
+   | `RESEND_API_KEY` | the `re_…` key |
+   | `FROM_MAIL` | sender on the verified domain, e.g. `Twinflow Website <hello@twinflowsolutions.com>` |
+   | `TO_MAIL` | the inbox that receives enquiries (comma-separate for several) |
+
+3. Redeploy, then send yourself a test enquiry from the live site, on your phone. Replying to the email replies to the visitor.
+
+For local development, copy `.env.example` to `.env` and fill in the same values. Until the domain is verified you can test with `FROM_MAIL=onboarding@resend.dev`, which only delivers to the email you signed up to Resend with.
+
+If sending fails, the form opens the visitor's email app with the message filled in.
 
 ## 7. Updating the site later
 
