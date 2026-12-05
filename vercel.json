@@ -4,7 +4,13 @@
     {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "twinflow-website.vercel.app" }],
-      "destination": "https://twinflowsolutions.com/:path*",
+      "destination": "https://www.twinflowsolutions.com/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "twinflow-solutions-website.vercel.app" }],
+      "destination": "https://www.twinflowsolutions.com/:path*",
       "permanent": true
     }
   ],

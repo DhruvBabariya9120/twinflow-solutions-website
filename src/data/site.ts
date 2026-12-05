@@ -30,7 +30,7 @@ import talosysWordmark from '../assets/clients/talosys-communications-wordmark.p
 export const site = {
   name: 'Twinflow',
   legalName: 'Twinflow Solutions',
-  url: 'https://twinflowsolutions.com',
+  url: 'https://www.twinflowsolutions.com',
   // What Google shows as the blue link (keep it under ~60 characters) and the grey text below it
   // (under ~155). Both name the city so the site can rank for searches like "website developer Ahmedabad":
   // keep them in step with `location`.
