@@ -1,10 +1,12 @@
 ---
 import Logo from './Logo.astro';
-import { site, nav, whatsappLink, phoneLink } from '../data/site';
+import { site, nav, servicePages, whatsappLink, phoneLink } from '../data/site';
 
 const socials = site.socials.filter((s) => s.url);
 const wa = whatsappLink();
 const year = new Date().getFullYear();
+const onHome = Astro.url.pathname === '/';
+const link = (href: string) => (onHome ? href : `/${href}`);
 ---
 
 <footer class="footer">
@@ -16,7 +18,18 @@ const year = new Date().getFullYear();
       </div>
       <nav aria-label="Footer">
         <ul role="list" class="footer__links">
-          {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+          {nav.map((n) => <li><a href={link(n.href)}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+      <nav aria-label="Services">
+        <ul role="list" class="footer__links">
+          {servicePages.map((p) => (
+            <li>
+              <a href={`/services/${p.slug}/`} aria-current={Astro.url.pathname === `/services/${p.slug}/` ? 'page' : undefined}>
+                {p.name}
+              </a>
+            </li>
+          ))}
         </ul>
       </nav>
       <div class="footer__contact">
@@ -56,7 +69,7 @@ const year = new Date().getFullYear();
   }
   @media (min-width: 900px) {
     .footer__top {
-      grid-template-columns: 1.4fr 1fr 1fr;
+      grid-template-columns: 1.4fr 0.8fr 1fr 1fr;
     }
   }
   .footer__brand {
@@ -67,6 +80,19 @@ const year = new Date().getFullYear();
   .footer__brand p {
     color: var(--muted);
     max-width: 40ch;
+  }
+  /* Phones: the two link lists sit side by side */
+  @media (max-width: 899px) {
+    .footer__top {
+      grid-template-columns: 1fr 1fr;
+    }
+    .footer__brand,
+    .footer__contact {
+      grid-column: 1 / -1;
+    }
+  }
+  .footer__links a[aria-current='page'] {
+    color: var(--lime);
   }
   .footer__links,
   .footer__contact {

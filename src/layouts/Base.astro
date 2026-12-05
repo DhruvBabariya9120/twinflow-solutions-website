@@ -12,9 +12,13 @@ interface Props {
   description?: string;
   /** Keep this page out of Google (used by the 404 page). */
   noindex?: boolean;
+  /** The trail Google shows instead of the address, e.g. Home › Website development. Omit on the home page. */
+  breadcrumbs?: { name: string; path: string }[];
+  /** On a service page: the service it describes, for Google's structured data */
+  service?: { name: string; description: string };
 }
 
-const { title = site.title, description = site.description, noindex = false } = Astro.props;
+const { title = site.title, description = site.description, noindex = false, breadcrumbs, service } = Astro.props;
 const base = Astro.site ?? new URL(site.url);
 const home = new URL('/', base).href;
 const canonical = new URL(Astro.url.pathname, base).href;
@@ -70,10 +74,30 @@ const jsonLd = {
       description,
       inLanguage: 'en',
       isPartOf: { '@id': websiteId },
-      about: { '@id': orgId },
+      about: service ? { '@id': `${canonical}#service` } : { '@id': orgId },
+      breadcrumb: breadcrumbs ? { '@id': `${canonical}#breadcrumb` } : undefined,
       primaryImageOfPage: { '@type': 'ImageObject', url: ogImage, width: 1200, height: 630 },
     },
-  ],
+    service && {
+      '@type': 'Service',
+      '@id': `${canonical}#service`,
+      name: service.name,
+      description: service.description,
+      url: canonical,
+      provider: { '@id': orgId },
+      areaServed: [city && { '@type': 'City', name: city }, country && { '@type': 'Country', name: country }].filter(Boolean),
+    },
+    breadcrumbs && {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonical}#breadcrumb`,
+      itemListElement: breadcrumbs.map((b, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: b.name,
+        item: new URL(b.path, base).href,
+      })),
+    },
+  ].filter(Boolean),
 };
 ---
 
