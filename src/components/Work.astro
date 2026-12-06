@@ -1,6 +1,22 @@
 ---
 import ProjectCard from './ProjectCard.astro';
-import { projects, projectTypes, type ProjectType } from '../data/site';
+import { projects as allProjects, projectTypes, type Project, type ProjectType } from '../data/site';
+
+interface Props {
+  /** Which projects to show, by slug, in order. Default: all of them. */
+  only?: string[];
+  /** Show the Static / Dynamic / SaaS filter (the /work/ page) */
+  filters?: boolean;
+  /** Show the section's heading and intro. The /work/ page has its own at the top. */
+  head?: boolean;
+  /** Link to the page with every project (the home page) */
+  more?: boolean;
+}
+const { only, filters: showFilters = false, head = true, more = false } = Astro.props;
+
+const projects = only
+  ? only.map((slug) => allProjects.find((p) => p.slug === slug)).filter((p): p is Project => !!p)
+  : allProjects;
 
 const filters: { key: 'all' | ProjectType; label: string; count: number }[] = [
   { key: 'all', label: 'All work', count: projects.length },
@@ -14,31 +30,46 @@ const filters: { key: 'all' | ProjectType; label: string; count: number }[] = [
 
 <section class="section work" id="work" aria-labelledby="work-title">
   <div class="container">
-    <div class="section-head section-head--split">
-      <div>
-        <p class="eyebrow" data-reveal>Selected work</p>
-        <h2 id="work-title" class="h-section" data-split>
-          Eight projects. Three kinds of <span class="serif accent">builds.</span>
-        </h2>
+    {head ? (
+      <div class="section-head section-head--split">
+        <div>
+          <p class="eyebrow" data-reveal>Selected work</p>
+          <h2 id="work-title" class="h-section" data-split>
+            Eight projects. Three kinds of <span class="serif accent">builds.</span>
+          </h2>
+        </div>
+        <p class="lead" data-reveal>
+          Company websites, a dynamic school website and a SaaS portal with real logins, each designed and built by us. Every project here is live, so open any of them and try it.
+        </p>
       </div>
-      <p class="lead" data-reveal>
-        Company websites, a dynamic school website and a SaaS portal with real logins, each designed and built by us. Every project here is live, so open any of them and try it.
-      </p>
-    </div>
+    ) : (
+      <h2 id="work-title" class="sr-only">All projects</h2>
+    )}
 
-    <div class="filters" role="group" aria-label="Filter projects by type" data-filters data-reveal>
-      {filters.map((f, i) => (
-        <button type="button" class="filter" data-filter={f.key} aria-pressed={i === 0 ? 'true' : 'false'}>
-          {f.label}
-          <span class="filter__count">{f.count}</span>
-        </button>
-      ))}
-    </div>
-    <p class="sr-only" aria-live="polite" data-filter-status></p>
+    {showFilters && (
+      <>
+        <div class="filters" role="group" aria-label="Filter projects by type" data-filters>
+          {filters.map((f, i) => (
+            <button type="button" class="filter" data-filter={f.key} aria-pressed={i === 0 ? 'true' : 'false'}>
+              {f.label}
+              <span class="filter__count">{f.count}</span>
+            </button>
+          ))}
+        </div>
+        <p class="sr-only" aria-live="polite" data-filter-status></p>
+      </>
+    )}
 
     <div class="work__grid" data-work-grid>
       {projects.map((p) => <ProjectCard project={p} />)}
     </div>
+
+    {more && (
+      <div class="section-more" data-reveal>
+        <a href="/work/" class="btn btn--ghost">See all {allProjects.length} projects</a>
+        <p>Every project is live, so open any of them and try it.</p>
+      </div>
+    )}
   </div>
 </section>
 

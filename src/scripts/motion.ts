@@ -1,13 +1,17 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
-import Lenis from 'lenis';
+import type Lenis from 'lenis';
 import { Flow } from './flow';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const root = document.documentElement;
 const reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+// Smooth scrolling only helps with a mouse or trackpad; phones keep their own native scrolling,
+// which is smoother and saves downloading and running Lenis.
+const finePointer = window.matchMedia('(pointer: fine)').matches;
+const smallScreen = window.innerWidth < 900;
 
 let lenis: Lenis | null = null;
 let ctx: gsap.Context | null = null;
@@ -16,6 +20,8 @@ const flows: { flow: Flow; el: HTMLCanvasElement }[] = [];
 
 const num = (v: string | undefined, fallback: number) => (v === undefined || v === '' ? fallback : Number(v));
 const onTick = (time: number) => lenis?.raf(time * 1000);
+const whenIdle = (fn: () => void) =>
+  'requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 800 }) : setTimeout(fn, 100);
 
 function storedPref(): 'on' | 'off' | null {
   try {
@@ -34,14 +40,19 @@ function createFlows() {
       mergeEnd: num(d.mergeEnd, 0.35),
       center: num(d.center, 0.55),
       intensity: num(d.intensity, 1),
-      strands: window.innerWidth < 700 ? 9 : 14,
+      strands: smallScreen ? 9 : 14,
+      // Phones draw the strands at 30 frames a second: it looks the same and halves the work
+      fps: smallScreen ? 30 : 60,
     });
     flows.push({ flow, el });
   });
 }
 
-function startLenis() {
-  lenis = new Lenis({ lerp: 0.1, anchors: true });
+async function startLenis() {
+  if (!finePointer || lenis) return;
+  const { default: LenisClass } = await import('lenis');
+  if (!motionOn || lenis) return; // motion was paused while it downloaded
+  lenis = new LenisClass({ lerp: 0.1, anchors: true });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(onTick);
   gsap.ticker.lagSmoothing(0);
@@ -54,27 +65,22 @@ function stopLenis() {
 }
 
 /** Everything created in here is undone by ctx.revert() when motion is paused. */
-function build(): () => void {
-  const cleanups: (() => void)[] = [];
-
-  // 1. Headings rise line by line from behind a mask
+function build() {
+  // 1. Section headings rise line by line from behind a mask
   gsap.utils.toArray<HTMLElement>('[data-split]').forEach((el) => {
-    const isHero = el.dataset.split === 'hero';
     SplitText.create(el, {
       type: 'lines',
       mask: 'lines',
       autoSplit: true,
       onSplit(self) {
-        gsap.set(el, { visibility: 'visible' });
         // room for italic overhang and descenders inside each line's mask
         if (self.masks?.length) gsap.set(self.masks, { paddingRight: '0.12em', marginRight: '-0.12em', paddingBottom: '0.1em', marginBottom: '-0.1em' });
         return gsap.from(self.lines, {
           yPercent: 115,
-          duration: isHero ? 1.25 : 1.05,
+          duration: 1.05,
           ease: 'expo.out',
-          stagger: isHero ? 0.1 : 0.08,
-          delay: isHero ? 0.15 : 0,
-          scrollTrigger: isHero ? undefined : { trigger: el, start: 'top 86%', once: true },
+          stagger: 0.08,
+          scrollTrigger: { trigger: el, start: 'top 86%', once: true },
         });
       },
     });
@@ -116,35 +122,16 @@ function build(): () => void {
     });
   });
 
-  // 5. Counters. The real numbers are in the HTML, so search engines and screen readers never see zeros.
-  const counters = gsap.utils.toArray<HTMLElement>('[data-count]');
-  counters.forEach((el) => {
-    const end = Number(el.dataset.count);
-    if (!end) return;
-    const obj = { v: 0 };
-    el.textContent = '0';
-    gsap.to(obj, {
-      v: end,
-      duration: 1.6,
-      delay: 0.9,
-      ease: 'power2.out',
-      scrollTrigger: { trigger: el, start: 'top 95%', once: true },
-      onUpdate: () => {
-        el.textContent = String(Math.round(obj.v));
-      },
-    });
-  });
-  cleanups.push(() => counters.forEach((el) => (el.textContent = el.dataset.count ?? el.textContent)));
-
-  // 6. Manifesto: words light up as you scroll
+  // 5. Manifesto: words brighten as you scroll. The copy that animates is hidden from screen readers
+  //    (they read a plain copy), so SplitText adds no ARIA. The dim colour still passes contrast checks.
   const manifesto = document.querySelector<HTMLElement>('[data-scrub-words]');
   if (manifesto) {
-    const split = SplitText.create(manifesto, { type: 'words' });
+    const split = SplitText.create(manifesto, { type: 'words', aria: 'none' });
     gsap.fromTo(
       split.words,
-      { opacity: 0.14 },
+      { color: '#7f7c75' },
       {
-        opacity: 1,
+        color: '#eeece6',
         ease: 'none',
         stagger: 0.1,
         scrollTrigger: { trigger: manifesto, start: 'top 80%', end: 'bottom 45%', scrub: true },
@@ -152,7 +139,7 @@ function build(): () => void {
     );
   }
 
-  // 7. Process: rail fills, steps light up
+  // 6. Process: rail fills, steps light up
   const proc = document.querySelector<HTMLElement>('[data-process]');
   if (proc) {
     gsap.to('[data-process-progress]', {
@@ -170,7 +157,7 @@ function build(): () => void {
     });
   }
 
-  // 8. The "two strands become one" drawing in the duo section
+  // 7. The "two strands become one" drawing in the studio section
   document.querySelectorAll<SVGSVGElement>('[data-draw]').forEach((svg) => {
     svg.querySelectorAll('path').forEach((p, i) => {
       const len = p.getTotalLength();
@@ -188,7 +175,7 @@ function build(): () => void {
     });
   });
 
-  // 9. Footer wordmark wipes up as you reach the end
+  // 8. Footer wordmark wipes up as you reach the end
   const word = document.querySelector<HTMLElement>('[data-footer-word]');
   if (word) {
     gsap.fromTo(
@@ -203,7 +190,7 @@ function build(): () => void {
     );
   }
 
-  // 10. Strands merge sooner as you scroll; hero copy drifts up slightly
+  // 9. Strands merge sooner as you scroll; the home hero's copy drifts up slightly
   for (const { flow, el } of flows) {
     const section = el.closest('section');
     if (!section) continue;
@@ -215,7 +202,6 @@ function build(): () => void {
       onUpdate: (s) => flow.setProgress(s.progress),
     });
   }
-  // (home page only: service pages have their own, shorter hero)
   if (document.querySelector('.hero__inner')) {
     gsap.to('.hero__inner', {
       y: -80,
@@ -223,26 +209,25 @@ function build(): () => void {
       scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
     });
   }
-
-  return () => cleanups.forEach((fn) => fn());
 }
 
 function enable() {
-  root.classList.remove('no-motion');
-  startLenis();
-  ctx = gsap.context(() => build());
-  flows.forEach(({ flow }) => flow.start());
   motionOn = true;
+  root.classList.remove('no-motion');
+  void startLenis();
+  ctx = gsap.context(() => build());
+  // The strands start moving once the browser is idle, after the first screen has settled
+  whenIdle(() => motionOn && flows.forEach(({ flow }) => flow.start()));
   ScrollTrigger.refresh();
 }
 
 function disable() {
+  motionOn = false;
   root.classList.add('no-motion');
   ctx?.revert();
   ctx = null;
   stopLenis();
   flows.forEach(({ flow }) => flow.stop());
-  motionOn = false;
   ScrollTrigger.refresh();
 }
 
@@ -256,6 +241,7 @@ function syncToggle() {
 }
 
 export async function initMotion() {
+  window.__tfReady = true;
   createFlows();
 
   document.querySelector('[data-motion-toggle]')?.addEventListener('click', () => {
@@ -280,7 +266,9 @@ export async function initMotion() {
   });
 
   const pref = storedPref();
-  const wantMotion = pref ? pref === 'on' : !reduceMQ.matches;
+  // If the script arrived so late that the page was already shown still, keep it still
+  // (unless the visitor turned motion on themselves): animating content they're reading would be jarring.
+  const wantMotion = pref ? pref === 'on' : !reduceMQ.matches && !window.__tfLate;
   if (wantMotion) {
     // Split headings only after fonts load, so line breaks are measured correctly
     await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]);

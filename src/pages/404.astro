@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Logo from '../components/Logo.astro';
+import { nav } from '../data/site';
 ---
 
 <Base title="Page not found | Twinflow Solutions" description="This page doesn't exist." noindex>
@@ -8,7 +9,10 @@ import Logo from '../components/Logo.astro';
     <a href="/" class="nf__logo" aria-label="Twinflow home"><Logo /></a>
     <p class="eyebrow">404</p>
     <h1 class="h-display nf__title">This page took a different flow.</h1>
-    <p class="lead">The link may be old or mistyped. Everything we do is on the homepage.</p>
+    <p class="lead">The link may be old or mistyped. These pages might be what you were looking for:</p>
+    <ul class="nf__links" role="list">
+      {nav.map((n) => <li><a class="chip" href={n.href}>{n.label}</a></li>)}
+    </ul>
     <a href="/" class="btn btn--primary">
       Back to the homepage
       <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
@@ -32,5 +36,20 @@ import Logo from '../components/Logo.astro';
   .nf__title {
     max-width: 14ch;
     font-size: clamp(40px, 7vw, 96px);
+  }
+  .nf__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .nf__links .chip {
+    height: 40px;
+    padding: 0 16px;
+    font-size: 14.5px;
+    color: var(--text);
+    transition: border-color 0.25s;
+  }
+  .nf__links .chip:hover {
+    border-color: var(--lime);
   }
 </style>

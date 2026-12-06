@@ -1,0 +1,94 @@
+---
+/**
+ * /contact/: the enquiry form, the studio's email and what happens after you write.
+ * Service pages link here as /contact/?type=Website (etc.), which ticks that option in the form.
+ */
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import PageHero from '../components/PageHero.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import { city, nextSteps, pageMeta } from '../data/site';
+---
+
+<Base
+  title={pageMeta.contact.title}
+  description={pageMeta.contact.description}
+  type="ContactPage"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Contact', path: '/contact/' },
+  ]}
+>
+  <Header />
+  <main id="main">
+    <PageHero
+      crumbs={[{ name: 'Home', path: '/' }, { name: 'Contact' }]}
+      lead={`Tell us what you're building: a website, a web app or a mobile app. We reply within one working day with next steps and a rough timeline.${city ? ` We're in ${city} and work online with clients anywhere.` : ''}`}
+      flow={false}
+    >
+      Start your website or app <span class="serif accent">project.</span>
+    </PageHero>
+
+    <Contact bare>
+      <div slot="intro" class="next">
+        <p class="eyebrow">What happens next</p>
+        <ol class="next__list" role="list">
+          {nextSteps.map((s, i) => (
+            <li>
+              <span class="next__num">0{i + 1}</span>
+              <div>
+                <h3 class="next__title">{s.title}</h3>
+                <p>{s.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p class="next__more">
+          <a class="text-link" href="/process/">How we work, step by step</a>
+        </p>
+      </div>
+    </Contact>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .next {
+    display: grid;
+    gap: 24px;
+  }
+  .next__list {
+    display: grid;
+    gap: 22px;
+  }
+  .next__list li {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .next__num {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--lime);
+  }
+  .next__title {
+    font-family: var(--font-display);
+    font-size: clamp(18px, 1.6vw, 22px);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    margin: 6px 0 4px;
+  }
+  .next__list p {
+    color: var(--muted);
+  }
+</style>

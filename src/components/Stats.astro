@@ -1,0 +1,70 @@
+---
+/** The four numbers about the studio: live projects, kinds of builds, founders, middlemen. */
+import { heroStats } from '../data/site';
+
+interface Props {
+  class?: string;
+  style?: string;
+}
+const { class: className, style } = Astro.props;
+---
+
+<dl class:list={['stats', className]} style={style}>
+  {heroStats.map((s) => (
+    <div class="stat">
+      <dt class="stat__label">{s.label}</dt>
+      <dd class="stat__value">{s.value}{s.suffix}</dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 760px) {
+    .stats {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .stat {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 22px 20px 4px 0;
+  }
+  /* Phones: a 2×2 grid. Wider screens: one row of four. */
+  .stat:nth-child(even) {
+    padding-left: 20px;
+    border-left: 1px solid var(--line);
+  }
+  .stat:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 760px) {
+    .stat + .stat {
+      padding-left: 20px;
+      border-left: 1px solid var(--line);
+    }
+    .stat:nth-child(n + 3) {
+      border-top: 0;
+    }
+  }
+  .stat__value {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(36px, 4.4vw, 60px);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat__label {
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--muted);
+    max-width: 22ch;
+  }
+</style>

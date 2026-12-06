@@ -1,0 +1,65 @@
+---
+/**
+ * /about/: who the studio is. It never names or shows the founders: Twinflow is presented as a studio.
+ */
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import PageHero from '../components/PageHero.astro';
+import Stats from '../components/Stats.astro';
+import Clients from '../components/Clients.astro';
+import Duo from '../components/Duo.astro';
+import Manifesto from '../components/Manifesto.astro';
+import ServiceLinks from '../components/ServiceLinks.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import { city, industries, pageMeta } from '../data/site';
+---
+
+<Base
+  title={pageMeta.about.title}
+  description={pageMeta.about.description}
+  type="AboutPage"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'About', path: '/about/' },
+  ]}
+>
+  <Header />
+  <main id="main">
+    <PageHero
+      crumbs={[{ name: 'Home', path: '/' }, { name: 'About' }]}
+      lead={`Twinflow Solutions is a UI/UX design and development studio${city ? ` in ${city}, India` : ''}, run by two founders. We design and build websites, SaaS products and mobile apps, and we work online with businesses wherever they are.`}
+      ctas={[
+        { label: 'Start a project', href: '/contact/', primary: true },
+        { label: 'See our work', href: '/work/' },
+      ]}
+      chipsLabel="We work with"
+      chips={industries}
+    >
+      A two-founder design & development <span class="serif accent">studio.</span>
+    </PageHero>
+
+    <div class="container about-stats">
+      <Stats />
+    </div>
+
+    <Clients />
+
+    <Duo />
+
+    <Manifesto />
+
+    <ServiceLinks eyebrow="What we do" id="about-services-title">
+      Design and code, under one <span class="serif accent">roof.</span>
+    </ServiceLinks>
+
+    <Contact />
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .about-stats {
+    padding-bottom: clamp(48px, 6vw, 80px);
+  }
+</style>

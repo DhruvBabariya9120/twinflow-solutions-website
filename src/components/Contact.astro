@@ -5,8 +5,13 @@ import { site, contactTypes, whatsappLink, phoneLink } from '../data/site';
 interface Props {
   /** The "What do you need?" option ticked to start with (a service page ticks its own service) */
   type?: string;
+  /**
+   * The /contact/ page: its heading is already at the top of the page, so this leaves out its own
+   * and shows the "intro" slot (what happens next) beside the form instead.
+   */
+  bare?: boolean;
 }
-const { type = contactTypes[0] } = Astro.props;
+const { type = contactTypes[0], bare = false } = Astro.props;
 const wa = whatsappLink();
 const bookHref =
   site.bookingUrl || `mailto:${site.email}?subject=${encodeURIComponent('Book a call with Twinflow')}`;
@@ -24,14 +29,23 @@ const bookHref =
 
   <div class="container contact__layout">
     <div class="contact__intro">
-      <p class="eyebrow" data-reveal>Start a project</p>
-      <h2 id="contact-title" class="h-display contact__title" data-split>
-        Got a project? Let's make it <span class="serif accent">flow.</span>
-      </h2>
-      <p class="lead" data-reveal>
-        Tell us what you're building. We reply within one working day with next steps and a rough timeline.
-      </p>
-      <div class="contact__direct" data-reveal>
+      {bare ? (
+        <>
+          <h2 id="contact-title" class="sr-only">Send us an enquiry</h2>
+          <slot name="intro" />
+        </>
+      ) : (
+        <>
+          <p class="eyebrow" data-reveal>Start a project</p>
+          <h2 id="contact-title" class="h-display contact__title" data-split>
+            Got a project? Let's make it <span class="serif accent">flow.</span>
+          </h2>
+          <p class="lead" data-reveal>
+            Tell us what you're building. We reply within one working day with next steps and a rough timeline.
+          </p>
+        </>
+      )}
+      <div class="contact__direct" data-reveal={bare ? undefined : ''}>
         <a class="contact__email" href={`mailto:${site.email}`}>{site.email}</a>
         <div class="contact__quick">
           {wa && (
@@ -51,7 +65,8 @@ const bookHref =
       </div>
     </div>
 
-    <form class="form" data-contact-form data-email={site.email} data-reveal novalidate>
+    {/* On the /contact/ page the form is on the first screen, so it shows straight away instead of fading in */}
+    <form class="form" data-contact-form data-email={site.email} data-reveal={bare ? undefined : ''} novalidate>
       <fieldset class="form__types">
         <legend>What do you need?</legend>
         <div class="form__chips">

@@ -2,9 +2,16 @@
 import { manifesto } from '../data/site';
 ---
 
+{/*
+  Screen readers get the sentence once, as plain text. The animated copy, whose words light up
+  as you scroll, is hidden from them, so no ARIA label is needed on the paragraph.
+*/}
 <section class="section manifesto" aria-label="Why Twinflow">
   <div class="container">
-    <p class="manifesto__text" data-scrub-words>{manifesto}</p>
+    <p class="manifesto__text">
+      <span class="sr-only">{manifesto}</span>
+      <span aria-hidden="true" data-scrub-words>{manifesto}</span>
+    </p>
   </div>
 </section>
 

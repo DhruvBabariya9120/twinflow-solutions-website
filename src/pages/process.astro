@@ -1,0 +1,43 @@
+---
+/** /process/: how a project runs, step by step, and what you get at each step. */
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import PageHero from '../components/PageHero.astro';
+import Process from '../components/Process.astro';
+import Faq from '../components/Faq.astro';
+import ServiceLinks from '../components/ServiceLinks.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import { pageMeta, processFaqs, steps } from '../data/site';
+---
+
+<Base
+  title={pageMeta.process.title}
+  description={pageMeta.process.description}
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Process', path: '/process/' },
+  ]}
+>
+  <Header />
+  <main id="main">
+    <PageHero
+      crumbs={[{ name: 'Home', path: '/' }, { name: 'Process' }]}
+      lead="From the first call to launch and beyond, you work with the same two people. You review real screens before anything is built, follow the build on a live preview link, and know what it costs before any work starts."
+      ctas={[{ label: 'Start a project', href: '/contact/', primary: true }]}
+      chipsLabel="The steps"
+      chips={steps.map((s, i) => `0${i + 1} ${s.title}`)}
+    >
+      How we design & build websites and <span class="serif accent">apps.</span>
+    </PageHero>
+
+    <Process detailed />
+
+    <Faq faqs={processFaqs} id="process-faq-title" />
+
+    <ServiceLinks eyebrow="What we build" id="process-services-title" />
+
+    <Contact />
+  </main>
+  <Footer />
+</Base>

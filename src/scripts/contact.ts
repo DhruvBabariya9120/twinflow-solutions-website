@@ -9,6 +9,13 @@ export function initContactForm() {
   const note = form.querySelector<HTMLElement>('[data-form-note]');
   const to = form.dataset.email ?? '';
 
+  // A "Start a project" link from a service page opens /contact/?type=Website (etc.): tick that option.
+  const wanted = new URLSearchParams(window.location.search).get('type');
+  if (wanted) {
+    const option = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="type"]')).find((i) => i.value === wanted);
+    if (option) option.checked = true;
+  }
+
   const say = (text: string, kind: 'error' | 'success' | '' = '') => {
     if (!note) return;
     note.textContent = text;

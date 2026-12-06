@@ -3,8 +3,10 @@ import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/inter';
 import '@fontsource/instrument-serif/400-italic.css';
 import '../styles/global.css';
-// The headline font, fetched early so the hero heading (the page's largest text) paints sooner.
+// The headline and body fonts, fetched early so the first screen's text (the heading and the intro,
+// the page's largest text) paints in its own font sooner. The serif accent is small, so it isn't preloaded.
 import displayFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
+import bodyFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import { services, site } from '../data/site';
 
 interface Props {
@@ -16,9 +18,18 @@ interface Props {
   breadcrumbs?: { name: string; path: string }[];
   /** On a service page: the service it describes, for Google's structured data */
   service?: { name: string; description: string };
+  /** What kind of page this is, for Google's structured data */
+  type?: 'WebPage' | 'CollectionPage' | 'AboutPage' | 'ContactPage';
 }
 
-const { title = site.title, description = site.description, noindex = false, breadcrumbs, service } = Astro.props;
+const {
+  title = site.title,
+  description = site.description,
+  noindex = false,
+  breadcrumbs,
+  service,
+  type = 'WebPage',
+} = Astro.props;
 const base = Astro.site ?? new URL(site.url);
 const home = new URL('/', base).href;
 const canonical = new URL(Astro.url.pathname, base).href;
@@ -67,7 +78,7 @@ const jsonLd = {
       publisher: { '@id': orgId },
     },
     {
-      '@type': 'WebPage',
+      '@type': type,
       '@id': `${canonical}#webpage`,
       url: canonical,
       name: title,
@@ -119,6 +130,7 @@ const jsonLd = {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#0a0a0b" />
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_IN" />
@@ -142,10 +154,14 @@ const jsonLd = {
         try { pref = localStorage.getItem('tf-motion'); } catch (e) {}
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (pref === 'off' || (pref === null && reduce)) root.classList.add('no-motion');
-        // Safety net: if the animation script fails to load, show everything.
+        // Safety net: if the animation script hasn't started after 4 s (slow or failed download),
+        // show everything as it is; the script then leaves the page still when it arrives.
         setTimeout(function () {
-          if (!window.__tfReady) root.classList.add('no-motion');
-        }, 3000);
+          if (!window.__tfReady) {
+            window.__tfLate = true;
+            root.classList.add('no-motion');
+          }
+        }, 4000);
       })();
     </script>
 

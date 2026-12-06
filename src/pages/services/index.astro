@@ -1,0 +1,47 @@
+---
+/** /services/: everything the studio offers, linking to each service's own page. */
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import PageHero from '../../components/PageHero.astro';
+import Services from '../../components/Services.astro';
+import Process from '../../components/Process.astro';
+import Faq from '../../components/Faq.astro';
+import Contact from '../../components/Contact.astro';
+import Footer from '../../components/Footer.astro';
+import { city, pageMeta, servicesFaqs, servicePages } from '../../data/site';
+---
+
+<Base
+  title={pageMeta.services.title}
+  description={pageMeta.services.description}
+  type="CollectionPage"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Services', path: '/services/' },
+  ]}
+>
+  <Header />
+  <main id="main">
+    <PageHero
+      crumbs={[{ name: 'Home', path: '/' }, { name: 'Services' }]}
+      lead="One studio for the whole product: we design the screens, build the website, web app or mobile app, launch it and stay on after. The same two people do all of it, so what you approve is exactly what gets built."
+      ctas={[
+        { label: 'Start a project', href: '/contact/', primary: true },
+        { label: 'See our work', href: '/work/' },
+      ]}
+      chipsLabel="Services"
+      chips={servicePages.map((p) => p.name)}
+    >
+      Web design & development services{city && <> <span class="serif accent">in {city}</span></>}
+    </PageHero>
+
+    <Services />
+
+    <Process more />
+
+    <Faq faqs={servicesFaqs} id="services-faq-title" />
+
+    <Contact />
+  </main>
+  <Footer />
+</Base>
