@@ -10,6 +10,9 @@ import vercel from '@astrojs/vercel';
 export default defineConfig({
   site: 'https://www.twinflowsolutions.com',
   integrations: [sitemap()],
+  // The CSS (about 13 KB compressed) goes inside each page instead of separate files, so the browser can
+  // paint the page as soon as the HTML arrives, without waiting for more downloads first.
+  build: { inlineStylesheets: 'always' },
   // Pages stay static; only routes that opt out of prerendering (the enquiry API) run as Vercel functions.
   adapter: vercel(),
   env: {

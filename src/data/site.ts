@@ -63,12 +63,13 @@ export const whatsappLink = (text = "Hi Twinflow, I'd like to talk about a proje
 /** tel: link for the phone number, or '' when none is set. */
 export const phoneLink = site.phone ? `tel:${site.phone.replace(/[^\d+]/g, '')}` : '';
 
+/** The main menu. Every item is a page of its own, so Google can index and rank each one. */
 export const nav = [
-  { label: 'Work', href: '#work' },
-  { label: 'Services', href: '#services' },
-  { label: 'Studio', href: '#studio' },
-  { label: 'Process', href: '#process' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Work', href: '/work/' },
+  { label: 'Services', href: '/services/' },
+  { label: 'About', href: '/about/' },
+  { label: 'Process', href: '/process/' },
+  { label: 'Contact', href: '/contact/' },
 ];
 
 /* ---------------------------------------------------------------- Clients */
@@ -328,18 +329,23 @@ export const steps = [
   {
     title: 'Discover',
     text: 'A call to understand your business, your customers and what the product has to achieve. You get a clear scope, timeline and quote.',
+    /** What you have at the end of the step (shown on the /process/ page) */
+    get: ['A call about your business, customers and goals', 'A clear scope, timeline and quote', 'Our pick: static or dynamic website, web app or mobile app'],
   },
   {
     title: 'Design',
     text: 'User flows and wireframes first, then full UI designs in your brand. You review real screens, not mood boards.',
+    get: ['User flows and wireframes', 'Full UI designs in your brand, for phone and desktop', 'A clickable prototype to review with your team'],
   },
   {
     title: 'Build',
     text: 'Website, SaaS or mobile app, built fast, responsive and SEO-ready. You follow progress on a live preview link.',
+    get: ['A live preview link to follow progress', 'Fast, responsive, SEO-ready pages', 'Forms, admin panels and integrations your product needs'],
   },
   {
     title: 'Launch & grow',
     text: 'Domain, hosting, analytics and handover. After launch we stay on for updates and new features.',
+    get: ['Domain, hosting and analytics set up', 'A handover of everything you need', 'Updates, new pages and new features after launch'],
   },
 ];
 
@@ -531,3 +537,90 @@ export const servicePageFor = (key: ServiceKey) => servicePages.find((p) => p.ke
 
 /** "Website design & development in Ahmedabad" */
 export const serviceHeading = (page: ServicePage) => `${page.heading}${inCity}`;
+
+/* ---------------------------------------------------------------- Main pages */
+
+const clientCount = Object.keys(clients).length;
+
+/**
+ * Google's blue link (keep it under ~60 characters) and grey text (under ~155) for each main page.
+ * Each one names what people search for, so every page can rank for its own phrases.
+ */
+export const pageMeta = {
+  work: {
+    title: 'Portfolio: Websites & Apps We Built | Twinflow Solutions',
+    description: `${projects.length} live websites and web apps we designed and built for manufacturers, exporters, a school and service businesses. Open any of them and try it.`,
+  },
+  services: {
+    title: `Web Design & Development Services${inCity} | Twinflow`,
+    description: `UI/UX design, website development, SaaS and mobile app development${inCity}. One two-founder studio designs and builds it, start to finish.`,
+  },
+  about: {
+    title: `About Twinflow Solutions | Web Design Studio${city ? `, ${city}` : ''}`,
+    description: `Twinflow Solutions is a two-founder design and development studio${inCity}. The people on your first call design, build and launch your product.`,
+  },
+  process: {
+    title: 'Our Process: How We Design & Build Websites | Twinflow',
+    description:
+      'How we work, in four steps: discover, design, build and launch. You get a clear scope and quote, review real screens and follow progress on a live preview.',
+  },
+  contact: {
+    title: `Contact Us | Website & App Quote${inCity} | Twinflow`,
+    description:
+      'Tell us about your website, web app or mobile app project. We reply within one working day with next steps and a rough timeline.',
+  },
+};
+
+/** The projects shown on the home page; the /work/ page shows all of them. The featured one takes a full row. */
+export const homeWork = ['atri-tapovan-portal', 'bhagwati-primepack', 'toolent-industries', 'sankalp-textile', 'shyam-printing'];
+
+/** Work page intro, built from the project list so the numbers stay right */
+export const workIntro = `${projects.length} live projects for ${clientCount} clients: company websites and product catalogues, a dynamic school website and a SaaS portal with real logins. We designed and built every one, so open any of them and try it.`;
+
+/** The kinds of businesses we've built for, from the projects above */
+export const industries = ['Manufacturers & exporters', 'Schools & institutes', 'Printing & packaging', 'BPO & service businesses'];
+
+export const servicesFaqs = [
+  {
+    q: 'Which service do I need?',
+    a: 'Tell us what you want the website or app to do. After the first call we recommend a static website, a dynamic website with an admin panel, a web app or a mobile app, and explain why.',
+  },
+  {
+    q: 'Which technologies do you use?',
+    a: 'Mostly React, Vite and Tailwind CSS on fast global hosting such as Vercel, with REST APIs and serverless functions behind forms, portals and admin panels. The stack across our live projects is listed above.',
+  },
+  {
+    q: 'Do you look after the website or app after launch?',
+    a: 'Yes. We stay on for updates, new pages and new features whenever your business needs them.',
+  },
+  {
+    q: `Do you work with clients outside ${city || 'your city'}?`,
+    a: 'Yes. Calls, design reviews and the live preview link all work online, so we can work with you wherever you are.',
+  },
+];
+
+export const processFaqs = [
+  {
+    q: 'How long does a project take?',
+    a: 'It depends on the size of the project. After the first call you get a clear timeline, together with the scope and the quote, before any work starts.',
+  },
+  {
+    q: 'How much does a website or app cost?',
+    a: 'It depends on what it has to do: the number of pages, the features and the data behind it. You get a clear scope and quote before any work starts, so there are no surprises.',
+  },
+  {
+    q: 'How do we follow progress?',
+    a: 'You review real screens during design, then follow the build on a live preview link, on your own phone and computer.',
+  },
+  {
+    q: 'What happens after launch?',
+    a: 'We set up the domain, hosting and analytics, hand everything over, and stay on for updates and new features whenever your business needs them.',
+  },
+];
+
+/** "What happens next" on the contact page */
+export const nextSteps = [
+  { title: 'We reply within one working day', text: 'With a few questions, next steps and a rough timeline.' },
+  { title: 'A first call', text: 'About your business, your customers and what the website or app has to achieve.' },
+  { title: 'A clear scope and quote', text: 'You know exactly what you get, by when and for how much, before any work starts.' },
+];

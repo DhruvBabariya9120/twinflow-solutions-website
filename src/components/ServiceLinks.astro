@@ -1,0 +1,99 @@
+---
+/** Cards linking to each service's own page. The heading goes in the default slot. */
+import { servicePages, services } from '../data/site';
+
+interface Props {
+  /** Leave out the service page this is shown on */
+  exclude?: string;
+  eyebrow?: string;
+  id?: string;
+}
+const { exclude, eyebrow = 'Services', id = 'more-title' } = Astro.props;
+const cards = servicePages
+  .filter((p) => p.slug !== exclude)
+  .map((p) => ({ ...p, text: services.find((s) => s.key === p.keys[0])?.text ?? p.description }));
+const arrow = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
+---
+
+<section class="section" aria-labelledby={id}>
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow" data-reveal>{eyebrow}</p>
+      <h2 id={id} class="h-section" data-split>
+        <slot>One studio, start to <span class="serif accent">finish.</span></slot>
+      </h2>
+    </div>
+    <ul class:list={['more', { 'more--four': cards.length === 4 }]} role="list" data-stagger>
+      {cards.map((o) => (
+        <li>
+          <a class="more__card" href={`/services/${o.slug}/`}>
+            <span class="h-card">{o.name}</span>
+            <span class="more__text">{o.text}</span>
+            <span class="more__go">Learn more <Fragment set:html={arrow} /></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .more {
+    display: grid;
+    gap: 16px;
+  }
+  @media (min-width: 700px) {
+    .more--four {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 900px) {
+    .more {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (min-width: 1100px) {
+    .more--four {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .more__card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100%;
+    padding: clamp(24px, 2.4vw, 32px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-card);
+    transition:
+      border-color 0.3s,
+      background-color 0.3s;
+  }
+  .more__card:hover {
+    border-color: var(--line-strong);
+    background: var(--bg-elev);
+  }
+  .more__text {
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .more__go {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 12px;
+    color: var(--lime);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .more__go :global(svg) {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.4s var(--ease-out);
+  }
+  .more__card:hover .more__go :global(svg) {
+    transform: translateX(4px);
+  }
+</style>

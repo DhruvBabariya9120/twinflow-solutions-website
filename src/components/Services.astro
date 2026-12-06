@@ -1,6 +1,12 @@
 ---
 import { services, projects, stackSummary, servicePageFor, type ServiceKey } from '../data/site';
 
+interface Props {
+  /** Link to the /services/ page (the home page) */
+  more?: boolean;
+}
+const { more = false } = Astro.props;
+
 const shipped = (key: ServiceKey) => projects.filter((p) => p.type === key).length;
 
 // Simple 24px line icons, one per service
@@ -67,6 +73,13 @@ const icons: Record<ServiceKey, string> = {
         {stackSummary.map((t) => <li>{t}</li>)}
       </ul>
     </div>
+
+    {more && (
+      <div class="section-more" data-reveal>
+        <a href="/services/" class="btn btn--ghost">All services</a>
+        <p>What each service includes, the businesses it suits and answers to common questions.</p>
+      </div>
+    )}
   </div>
 </section>
 

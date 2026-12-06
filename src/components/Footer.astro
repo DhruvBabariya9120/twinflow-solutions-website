@@ -5,8 +5,7 @@ import { site, nav, servicePages, whatsappLink, phoneLink } from '../data/site';
 const socials = site.socials.filter((s) => s.url);
 const wa = whatsappLink();
 const year = new Date().getFullYear();
-const onHome = Astro.url.pathname === '/';
-const link = (href: string) => (onHome ? href : `/${href}`);
+const path = Astro.url.pathname.replace(/\/?$/, '/');
 ---
 
 <footer class="footer">
@@ -18,14 +17,15 @@ const link = (href: string) => (onHome ? href : `/${href}`);
       </div>
       <nav aria-label="Footer">
         <ul role="list" class="footer__links">
-          {nav.map((n) => <li><a href={link(n.href)}>{n.label}</a></li>)}
+          <li><a href="/" aria-current={path === '/' ? 'page' : undefined}>Home</a></li>
+          {nav.map((n) => <li><a href={n.href} aria-current={path === n.href ? 'page' : undefined}>{n.label}</a></li>)}
         </ul>
       </nav>
       <nav aria-label="Services">
         <ul role="list" class="footer__links">
           {servicePages.map((p) => (
             <li>
-              <a href={`/services/${p.slug}/`} aria-current={Astro.url.pathname === `/services/${p.slug}/` ? 'page' : undefined}>
+              <a href={`/services/${p.slug}/`} aria-current={path === `/services/${p.slug}/` ? 'page' : undefined}>
                 {p.name}
               </a>
             </li>

@@ -1,0 +1,43 @@
+---
+/** /work/: every live project, with the Static / Dynamic / SaaS filter. */
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import PageHero from '../components/PageHero.astro';
+import Work from '../components/Work.astro';
+import ServiceLinks from '../components/ServiceLinks.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import { pageMeta, workIntro, industries } from '../data/site';
+---
+
+<Base
+  title={pageMeta.work.title}
+  description={pageMeta.work.description}
+  type="CollectionPage"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Work', path: '/work/' },
+  ]}
+>
+  <Header />
+  <main id="main">
+    <PageHero
+      crumbs={[{ name: 'Home', path: '/' }, { name: 'Work' }]}
+      lead={workIntro}
+      ctas={[{ label: 'Start a project', href: '/contact/', primary: true }]}
+      chipsLabel="Built for"
+      chips={industries}
+    >
+      Our website & app <span class="serif accent">portfolio.</span>
+    </PageHero>
+
+    <Work filters head={false} />
+
+    <ServiceLinks eyebrow="What we can build for you" id="work-services-title">
+      Need something <span class="serif accent">similar?</span>
+    </ServiceLinks>
+
+    <Contact />
+  </main>
+  <Footer />
+</Base>

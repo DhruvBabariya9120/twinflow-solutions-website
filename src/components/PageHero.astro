@@ -1,0 +1,174 @@
+---
+/**
+ * The opening of every page except the home page: breadcrumbs, the page's one H1, an intro and actions.
+ * The H1 goes in the default slot, e.g. <PageHero ...>Our <span class="serif accent">work.</span></PageHero>
+ *
+ * It animates in with CSS only (the `rise` class), so it shows at first paint
+ * instead of waiting for the animation script: that keeps the page's first view fast.
+ */
+interface Props {
+  /** Trail above the heading. The last item is the current page and has no link. */
+  crumbs: { name: string; path?: string }[];
+  lead?: string;
+  ctas?: { label: string; href: string; primary?: boolean }[];
+  chipsLabel?: string;
+  chips?: string[];
+  /** The two-strand drawing behind the heading */
+  flow?: boolean;
+}
+const { crumbs, lead, ctas = [], chipsLabel = 'Good for', chips = [], flow = true } = Astro.props;
+const arrow = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
+---
+
+<section class="page-hero" aria-labelledby="page-title">
+  {flow && (
+    <canvas
+      class="page-hero__flow"
+      data-flow="hero"
+      data-merge="0.72"
+      data-merge-end="0.4"
+      data-center="0.55"
+      data-intensity="0.8"
+      aria-hidden="true"></canvas>
+  )}
+
+  <div class="page-hero__inner container">
+    <nav class="crumbs rise" aria-label="Breadcrumb">
+      <ol role="list">
+        {crumbs.map((c, i) =>
+          i === crumbs.length - 1 ? <li aria-current="page">{c.name}</li> : <li><a href={c.path}>{c.name}</a></li>,
+        )}
+      </ol>
+    </nav>
+
+    <h1 id="page-title" class="page-hero__title h-display rise" style="--d: 0.05s">
+      <slot />
+    </h1>
+
+    {(lead || ctas.length > 0) && (
+      <div class="page-hero__row">
+        {lead && <p class="lead rise" style="--d: 0.12s">{lead}</p>}
+        {ctas.length > 0 && (
+          <div class="page-hero__ctas rise" style="--d: 0.2s">
+            {ctas.map((c) => (
+              <a href={c.href} class:list={['btn', c.primary ? 'btn--primary' : 'btn--ghost']}>
+                {c.label}
+                {c.primary && <Fragment set:html={arrow} />}
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    )}
+
+    {chips.length > 0 && (
+      <div class="page-hero__fit rise" style="--d: 0.28s">
+        <p class="page-hero__label">{chipsLabel}</p>
+        <ul class="page-hero__chips" role="list">
+          {chips.map((g) => <li class="chip">{g}</li>)}
+        </ul>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    position: relative;
+    padding-top: calc(var(--header-h) + clamp(40px, 7vw, 112px));
+    padding-bottom: clamp(56px, 7vw, 104px);
+    overflow: hidden;
+  }
+  .page-hero::before {
+    /* soft glow where the strands meet, as on the home page */
+    content: '';
+    position: absolute;
+    width: 70vw;
+    height: 70vw;
+    right: -20vw;
+    top: 0;
+    background: radial-gradient(closest-side, rgba(165, 148, 255, 0.12), rgba(200, 245, 90, 0.05) 55%, transparent);
+    pointer-events: none;
+  }
+  .page-hero__flow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.7;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 35%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 35%, #000 88%, transparent 100%);
+  }
+  .page-hero__inner {
+    position: relative;
+    display: grid;
+    gap: clamp(24px, 3.4vw, 40px);
+  }
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 8px;
+    color: var(--faint);
+  }
+  .crumbs a {
+    transition: color 0.25s;
+  }
+  .crumbs a:hover,
+  .crumbs [aria-current] {
+    color: var(--text);
+  }
+  .page-hero__title {
+    max-width: 15ch;
+    font-size: clamp(42px, 6.6vw, 112px);
+  }
+  .page-hero__title :global(.serif) {
+    letter-spacing: -0.02em;
+  }
+  .page-hero__row {
+    display: grid;
+    gap: 28px;
+    align-items: end;
+  }
+  @media (min-width: 960px) {
+    .page-hero__row {
+      grid-template-columns: 1fr auto;
+      gap: 64px;
+    }
+  }
+  .page-hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .page-hero__fit {
+    display: grid;
+    gap: 14px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 900px) {
+    .page-hero__fit {
+      grid-template-columns: 140px 1fr;
+      align-items: center;
+    }
+  }
+  .page-hero__label {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .page-hero__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>

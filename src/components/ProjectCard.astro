@@ -23,11 +23,14 @@ const arrow = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="
         <em>{host(project.url)}</em>
       </div>
       <div class="browser__screen">
+        {/* `sizes` matches the width the screenshot is actually shown at, so phones get a small file */}
         <Image
           src={project.image}
           alt={`${client.name} ${project.type === 'saas' ? 'portal' : 'website'}, designed and built by Twinflow`}
-          widths={[560, 900, 1440]}
-          sizes={project.featured ? '(min-width: 1100px) 760px, 100vw' : '(min-width: 900px) 46vw, 100vw'}
+          widths={[400, 640, 900, 1200, 1440]}
+          sizes={project.featured
+            ? '(min-width: 1360px) 540px, (min-width: 1000px) 40vw, (min-width: 900px) 42vw, calc(100vw - 68px)'
+            : '(min-width: 1360px) 560px, (min-width: 900px) 42vw, calc(100vw - 68px)'}
           loading="lazy"
         />
       </div>
@@ -39,7 +42,7 @@ const arrow = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="
           <em>{host(project.secondary.url)}</em>
         </div>
         <div class="browser__screen">
-          <Image src={project.secondary.image} alt={`${client.name} website, designed and built by Twinflow`} widths={[480, 800]} sizes="(min-width: 900px) 360px, 60vw" loading="lazy" />
+          <Image src={project.secondary.image} alt={`${client.name} website, designed and built by Twinflow`} widths={[320, 560]} sizes="(min-width: 1000px) 260px, 40vw" loading="lazy" />
         </div>
       </div>
     )}
@@ -49,7 +52,7 @@ const arrow = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="
   <div class="project__body">
     <div class="project__client">
       <span class="project__logo" data-shape={logoShape(client.logo)} style={`--brand:${client.brand}`}>
-        <Image src={client.logo} alt="" height={96} />
+        <Image src={client.logo} alt="" height={42} densities={[1, 2]} />
       </span>
       <div>
         <p class="project__name">{client.name}</p>

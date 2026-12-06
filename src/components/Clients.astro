@@ -31,7 +31,8 @@ const row = [...list, ...list];
               <Image
                 src={c.wordmark ?? c.logo}
                 alt={dup || c.ink ? '' : c.name}
-                height={logoShape(c.wordmark ?? c.logo) === 'square' ? 192 : 150}
+                height={logoShape(c.wordmark ?? c.logo) === 'square' ? 64 : 46}
+                densities={[1, 2]}
                 loading={dup ? 'lazy' : 'eager'}
               />
               {c.ink && <span>{c.name}</span>}

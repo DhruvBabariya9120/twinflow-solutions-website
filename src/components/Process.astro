@@ -1,5 +1,13 @@
 ---
 import { steps } from '../data/site';
+
+interface Props {
+  /** Show what you get at the end of each step (the /process/ page) */
+  detailed?: boolean;
+  /** Link to the /process/ page (the home page) */
+  more?: boolean;
+}
+const { detailed = false, more = false } = Astro.props;
 ---
 
 <section class="section process" id="process" aria-labelledby="process-title">
@@ -12,6 +20,11 @@ import { steps } from '../data/site';
       <p class="lead" data-reveal>
         You always know what's happening, what's next, and what it costs.
       </p>
+      {more && (
+        <div data-reveal>
+          <a href="/process/" class="btn btn--ghost">See how we work</a>
+        </div>
+      )}
     </div>
 
     <div class="process__list" data-process>
@@ -23,6 +36,14 @@ import { steps } from '../data/site';
             <div>
               <h3 class="h-card">{s.title}</h3>
               <p>{s.text}</p>
+              {detailed && (
+                <>
+                  <p class="step__label">You get</p>
+                  <ul class="step__get" role="list">
+                    {s.get.map((g) => <li>{g}</li>)}
+                  </ul>
+                </>
+              )}
             </div>
           </li>
         ))}
@@ -110,5 +131,32 @@ import { steps } from '../data/site';
   .step p {
     color: var(--muted);
     max-width: 46ch;
+  }
+  .step .step__label {
+    margin: 22px 0 10px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .step__get {
+    display: grid;
+    gap: 8px;
+    font-size: 15px;
+  }
+  .step__get li {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+  .step__get li::before {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--lime);
+    transform: translateY(-2px);
   }
 </style>

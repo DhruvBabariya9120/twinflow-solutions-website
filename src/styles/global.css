@@ -332,6 +332,30 @@ body::after {
   color: var(--violet);
 }
 
+/* ---------- Links ---------- */
+.text-link {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.25s;
+}
+.text-link:hover {
+  text-decoration-color: var(--lime);
+}
+/* "See all projects", "All services"…: the link from a home-page section to its own page */
+.section-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: clamp(40px, 5vw, 64px);
+}
+.section-more p {
+  color: var(--muted);
+  font-size: 15px;
+}
+
 /* ---------- Motion states ----------
    Content stays visible without JS, and when motion is paused or reduced.
    Elements are only hidden in the moment before GSAP animates them in. */
@@ -339,8 +363,17 @@ body::after {
   opacity: 0;
   transform: translateY(28px);
 }
-.js:not(.no-motion) [data-split='hero'] {
-  visibility: hidden;
+/* The first screen of every page rises in with CSS alone, from the first paint,
+   so it never waits for the animation script to download. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+.js:not(.no-motion) .rise {
+  animation: rise 0.9s var(--ease-out) both;
+  animation-delay: var(--d, 0s);
 }
 .no-motion *,
 .no-motion *::before,

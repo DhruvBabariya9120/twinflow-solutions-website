@@ -1,5 +1,11 @@
 ---
 import { studioValues } from '../data/site';
+
+interface Props {
+  /** Link to the /about/ page (the home page) */
+  more?: boolean;
+}
+const { more = false } = Astro.props;
 ---
 
 <section class="section studio" id="studio" aria-labelledby="studio-title">
@@ -44,6 +50,12 @@ import { studioValues } from '../data/site';
         </li>
       ))}
     </ul>
+
+    {more && (
+      <div class="section-more" data-reveal>
+        <a href="/about/" class="btn btn--ghost">About the studio</a>
+      </div>
+    )}
   </div>
 </section>
 

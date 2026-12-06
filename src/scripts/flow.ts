@@ -15,6 +15,8 @@ export interface FlowOptions {
   center?: number;
   /** overall opacity multiplier */
   intensity?: number;
+  /** frames per second to draw at (phones use 30) */
+  fps?: number;
 }
 
 const COLORS: [number, number, number][] = [
@@ -56,6 +58,7 @@ export class Flow {
       spread: 0.26,
       center: 0.55,
       intensity: 1,
+      fps: 60,
       ...options,
     };
     this.ro = new ResizeObserver(() => this.resize());
@@ -115,6 +118,11 @@ export class Flow {
     cancelAnimationFrame(this.raf);
     if (!this.running || !this.visible || document.hidden) return;
     const now = performance.now();
+    // Skip screen refreshes to hold the target frame rate (60 fps draws every frame)
+    if (this.opts.fps < 60 && now - this.last < 1000 / this.opts.fps - 2) {
+      this.raf = requestAnimationFrame(this.loop);
+      return;
+    }
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
     this.time += dt;
@@ -134,7 +142,7 @@ export class Flow {
 
     const t = this.time;
     const n = opts.strands;
-    const segs = Math.max(48, Math.round(w / 14));
+    const segs = Math.max(40, Math.round(w / 16));
     const mid = h * opts.center;
     const merge = lerp(opts.merge, opts.mergeEnd, this.progress);
     const R = Math.min(w, h) * 0.22;
