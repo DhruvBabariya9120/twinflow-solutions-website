@@ -58,6 +58,7 @@ Mobile first: every component's base styles are for phones, and `min-width` medi
 - CSS is inlined into each page (`build.inlineStylesheets` in `astro.config.mjs`), so nothing blocks the first paint.
 - `src/scripts/main.ts` loads only the small scripts up front. The animations (GSAP), the project filter and smooth scrolling load afterwards, and phones skip smooth scrolling entirely.
 - Images are generated at the sizes they're shown at (`widths`/`sizes` and `densities` on each `<Image>`), so phones download small files.
+- The domain runs through Cloudflare's proxy. `vercel.json` sends `Cache-Control: no-transform` on every page, which tells Cloudflare to leave the HTML exactly as built. Without it, Cloudflare rewrites the email address into a link Google can't read and adds its analytics script. Keep it if you change the headers. Built files in `/_astro/` keep their year-long cache instead.
 
 ## Deploy
 
